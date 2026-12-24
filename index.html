@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate Please</title>
+<meta name="claude:search" content="A studio tool for designing very smooth, curvy porcelain plates and bowls as one family. Pick from a wall of random ideas, then push sliders for flowing outlines, waves, rolled lips, stems and soft edges. Shows the pieces in 3D alone, on the table or stacked, plans a 2-part plaster mold with no undercuts, and downloads print-ready STL files. Also called a plate generator or dinnerware designer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 34C8 18 22 8 36 10c14 2 20 12 21 20 1 7-5 8-8 13-4 8-12 12-22 11C15 53 8 46 8 34Z' fill='%236f9c94'/%3E%3Cpath d='M18 33c0-9 8-14 16-13s12 7 12 12-5 6-7 9-6 6-11 5-10-5-10-13Z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#23262a;--mute:#62676c;--panel:#f6f6f4;--line:#dcdddb;--well:#e9eae8;--jade:#3f7a70;--jadeS:#d5e5e1;--stage:#a9abab;--warn:#8a4b16}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--stage);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.app{display:grid;grid-template-columns:372px minmax(0,1fr);height:100%}
+aside{background:var(--panel);display:flex;flex-direction:column;min-height:0}
+header{padding:16px 18px 10px;display:flex;align-items:baseline;gap:10px}
+h1{font-size:21px;font-weight:600;margin:0;letter-spacing:-.01em;white-space:nowrap}
+#name{flex:1;border:0;border-bottom:1px solid transparent;background:none;padding:3px 0;color:var(--mute);text-align:right}#name:hover,#name:focus{border-color:var(--line);color:var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:0 18px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:9px 0 10px;font-weight:500;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.pane{flex:1;overflow-y:auto;padding:16px 18px 28px;min-height:0}
+h2{font-size:15px;font-weight:600;margin:24px 0 8px}.pane>h2:first-child{margin-top:0}
+.ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ideas button{border:0;padding:0;background:#c3c5c4;border-radius:8px;aspect-ratio:1.12;overflow:hidden;position:relative}.ideas button[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--jade)}
+.ideas canvas{width:100%;height:100%;display:block}.ideas span{position:absolute;left:7px;bottom:4px;font-size:12px;color:#2c3033}
+.seg{display:flex;background:var(--well);border-radius:9px;padding:3px;gap:2px}.seg button{flex:1 0 auto;border:0;background:none;padding:6px 4px;border-radius:7px;font-size:13px;color:var(--mute);font-weight:500;white-space:nowrap}.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:108px minmax(0,1fr) 74px;gap:10px;align-items:center;min-height:32px;font-size:14px}.row output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--jade);height:24px;margin:0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;font-weight:500;min-height:40px}.btn:hover{border-color:#b9bbb8}.btn.main{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.main:hover{background:#3a3f45}.btn:disabled{opacity:.5}
+.wide{width:100%}
+.note{color:var(--mute);font-size:13.5px;margin:8px 0}.warn{color:var(--warn);background:#f6e9dc;border-radius:8px;padding:9px 11px;font-size:13.5px;margin:8px 0}.ok{background:var(--jadeS);border-radius:8px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+.kv{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-size:13.5px}.kv span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.pc{display:grid;grid-template-columns:24px minmax(0,1fr) 62px 62px;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:14px}.pc:first-child{border:0}
+.pc input[type=number]{width:100%;border:1px solid var(--line);border-radius:7px;background:#fff;padding:6px 4px;text-align:center;font-size:14px}.pc .nm{border:0;background:none;text-align:left;padding:8px 0;font-weight:500}.pc .nm[aria-pressed=true]{color:var(--jade)}
+.head{font-size:12.5px;color:var(--mute)}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--jade);margin:0}.ck{display:flex;gap:9px;align-items:center;min-height:32px;font-size:14px}
+.lib{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:4px 0}.lib button{border:0;background:none;padding:8px 0}.lib button:first-child{flex:1;text-align:left;font-weight:500}.lib button:last-child{color:var(--mute);font-size:13px}
+main{position:relative;min-height:0;background:radial-gradient(ellipse at 50% 30%,#c3c5c5 0,#a3a5a6 60%,#8b8d8f 100%)}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;display:flex;gap:8px;flex-wrap:wrap}.tl{left:16px;top:14px;right:200px}.br{right:16px;bottom:16px;justify-content:flex-end;left:330px}.hud .seg{background:rgba(246,246,244,.82)}.hud .seg button{padding:7px 12px;color:#3d4246}
+#dims{position:absolute;right:16px;top:14px;text-align:right;font-size:13.5px;line-height:1.5;color:#1d2023}#dims b{font-size:16px;font-weight:600}
+#cut{position:absolute;left:16px;bottom:16px;width:300px;height:172px;background:rgba(246,246,244,.86);border-radius:12px}
+#msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#23262a}
+@media(max-width:1080px){.tl{right:16px;top:14px}#dims{top:64px}.br{left:16px}#cut{bottom:70px;width:230px;height:132px}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:46% minmax(0,1fr)}main{order:-1}#cut{display:none}.tl .seg button,.br .seg button{padding:7px 9px;font-size:12.5px}.tl{left:10px;top:10px;right:10px}#dims{display:none}.br{right:10px;bottom:10px;left:10px;gap:5px}header{padding-top:12px}.ideas{grid-template-columns:repeat(3,1fr)}input,select{font-size:16px}}
+</style>
+<div class="app">
+<aside>
+  <header><h1>Plate Please</h1><input id="name" aria-label="Name of the service" maxlength="60"></header>
+  <div class="tabs" role="tablist"><button role="tab" data-t="shape" aria-selected="true">Shape</button><button role="tab" data-t="service" aria-selected="false">Service</button><button role="tab" data-t="make" aria-selected="false">Make</button></div>
+  <section class="pane" id="p-shape">
+    <div class="seg" id="kind" style="margin-bottom:12px" role="group" aria-label="Kind of form"></div>
+    <div class="ideas" id="ideas"></div>
+    <div class="btns"><button class="btn main" id="new">New ideas</button><button class="btn" id="close">Close to this one</button></div>
+    <div class="seg curvy" id="feel" style="margin-top:10px" role="group" aria-label="Feeling of the random ideas"></div>
+    <div class="curvy" id="s-wild" style="margin-top:4px"></div>
+    <div class="btns" style="margin-top:4px"><button class="btn" id="undo">Undo</button><button class="btn" id="redo">Redo</button></div>
+    <div class="slabby"><h2>Slab</h2><div id="s-slab"></div><p class="note">Flat and solid. The sides narrow toward the table.</p></div>
+    <div class="curvy"><h2>Seen from above</h2><div id="s-plan"></div>
+    <h2>Seen from the side</h2><div id="s-side"></div>
+    <h2>Waves</h2><div id="s-wave"></div>
+    <h2>Edge</h2><div id="s-edge"></div>
+    <h2>Foot</h2><div id="s-foot"></div></div>
+    <p class="note">Double-click a slider to put it back to its start value.</p>
+  </section>
+  <section class="pane" id="p-service" hidden>
+    <div class="curvy"><h2 style="margin-top:0">Pieces in the family</h2>
+    <p class="note" style="margin-top:0">Every piece shares the same curves. Sizes are fired, in mm; stems add to the height.</p>
+    <div class="pc head"><span></span><span>Piece</span><span style="text-align:center">Width</span><span style="text-align:center">Height</span></div>
+    <div id="pieces"></div>
+    <button class="btn wide" id="sizes" style="margin-top:10px">Back to standard sizes</button></div>
+    <h2>Saved designs</h2><div id="lib"></div><button class="btn wide" id="save" style="margin-top:8px">Save this design</button>
+  </section>
+  <section class="pane" id="p-make" hidden>
+    <h2>How it is made</h2>
+    <div class="seg" id="prod" role="group" aria-label="Making method"></div><div id="prodMsg"></div>
+    <div id="s-make"></div>
+    <h2>This piece</h2><div id="info"></div>
+    <h2 id="pc-h">Print weight &amp; cost</h2><div id="sl-print"></div><div id="costMsg"></div>
+    <h2>Download</h2>
+    <div class="seg curvy" id="which" role="group" aria-label="Pieces to download"></div>
+    <div class="seg" id="res" style="margin-top:6px" role="group" aria-label="Mesh resolution"></div>
+    <label class="ck" style="margin-top:6px"><input type="checkbox" id="exForm" checked>3D-print positives (STL)</label>
+    <label class="ck"><input type="checkbox" id="exMold" checked>Plaster mold parts (STL)</label>
+    <label class="ck"><input type="checkbox" id="exDraw" checked>Outline and section (SVG, DXF)</label>
+    <label class="ck"><input type="checkbox" id="exPics" checked>Pictures and sheet (PNG)</label>
+    <button class="btn main wide" id="export" style="margin-top:8px">Download .zip</button><div id="exMsg"></div>
+  </section>
+</aside>
+<main>
+  <canvas id="view"></canvas><div id="msg">Loading the 3D view…</div>
+  <div class="hud tl"><div class="seg" id="show" role="group" aria-label="What to show"></div><div class="seg" id="glaze" role="group" aria-label="Surface"></div></div>
+  <div id="dims" aria-live="off"></div>
+  <canvas id="cut" aria-label="Plan and section of the piece"></canvas>
+  <div class="hud br"><div class="seg" id="cam" role="group" aria-label="Camera"></div></div>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+<script>
+// PL: smooth plate engine. A piece is one closed axisymmetric profile curve (rho, z) carried through a smooth
+// one-to-one plan map (x, y) = F(rho, angle) plus a vertical wave. Top and underside are therefore always
+// height fields over the table, so a 2-part mold can never lock.
+const PL = (() => {
+  const TAU = Math.PI * 2, clamp = (x, a, b) => x < a ? a : x > b ? b : x, mix = (a, b, t) => a + (b - a) * t;
+  const ss = (a, b, x) => { const t = clamp((x - a) / (b - a || 1e-9), 0, 1); return t * t * t * (t * (6 * t - 15) + 10); };
+  const rng = s => { let a = (s * 2654435761) >>> 0 || 1; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  const smax = (a, b, k) => { if (k < 1e-6) return Math.max(a, b); const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * h * k / 6; };
+  const smin = (a, b, k) => -smax(-a, -b, k);
+  // W = widest fired size, H = height of the dish without foot (mm)
+  const TYPES = {
+    large:   { label: 'Large plate',   W: 280, H: 25, flat: .50, face: 1 },
+    small:   { label: 'Small plate',   W: 210, H: 20, flat: .48, face: 1 },
+    deep:    { label: 'Deep plate',    W: 240, H: 42, flat: .34, face: 1 },
+    platter: { label: 'Platter',       W: 380, H: 34, flat: .52, face: 1, long: .62 },
+    rice:    { label: 'Rice bowl',     W: 120, H: 56, flat: .10, bowl: 1 },
+    soup:    { label: 'Soup bowl',     W: 165, H: 66, flat: .14, bowl: 1 },
+    wide:    { label: 'Wide bowl',     W: 220, H: 58, flat: .22, bowl: 1 },
+    stem:    { label: 'Stem bowl',     W: 170, H: 52, flat: .06, bowl: 1, stem: 1 },
+    dessert: { label: 'Dessert bowl',  W: 110, H: 40, flat: .12, bowl: 1 },
+    salad:   { label: 'Serving bowl',  W: 270, H: 90, flat: .16, bowl: 1 },
+    sauce:   { label: 'Sauce dish',    W: 92,  H: 22, flat: .22, bowl: 1, tiny: 1 },
+  };
+  const ORDER = Object.keys(TYPES);
+  const DEF = {
+    long: 0, flow: .25, petals: 0, petal: .4, loose: .75, nose: 0, noseAt: -35, off: 0, offAt: 180, follow: .3, swirl: 0, seed: 7,
+    depth: 1, soft: .6, dish: .35, lip: .1, lipW: .4, wave: 0, waves: 3, waveAt: 0, lift: 0, liftAt: 40,
+    wall: 1, edge: 2, stem: .25, stemW: .42, ring: 0, rings: 0, ringP: 3.2,
+  };
+  const rad = d => d * Math.PI / 180;
+  // ---------- plan: edge radius by angle, mean about 1 ----------
+  // folds: wide and deep on one side, small and shallow on the other; outline and edge height share them
+  function folds(f) {
+    const r = rng(f.seed + 517), n = f.petals, big = r() * TAU, second = big + (1.3 + 1.2 * r()) * (r() < .5 ? -1 : 1), ph = r() * TAU, l = f.loose, d = .42 * l, amp = Array.from({ length: 4 }, () => r() * TAU);
+    const near = (a, w) => { a = Math.atan2(Math.sin(a), Math.cos(a)); return Math.exp(-a * a / (2 * w * w)); };
+    return { n, ph, turn: th => th - d * Math.sin(th - big), size: th => mix(1, .16 + 1.35 * near(th - big, .72) + .62 * near(th - second, .5) + .12 * Math.cos(2 * th + amp[0]), l) };
+  }
+  function planFn(f, T) {
+    const r = rng(f.seed), H = [];
+    for (let n = 1; n <= 5; n++) H.push([n, (.55 + .9 * r()) * [.10, .13, .085, .045, .02][n - 1], r() * TAU]);
+    const pp = r() * TAU, pq = r() * TAU, asp = 1 - .5 * clamp(f.long + (T && T.long ? (1 - f.long) * T.long * .62 : 0), 0, .95);
+    const g = (d, w) => { d = Math.atan2(Math.sin(d), Math.cos(d)); return Math.exp(-d * d / (2 * w * w)); };
+    return th => {
+      let s = 1; for (const [n, a, p] of H) s += f.flow * a * Math.cos(n * th + p);
+      if (f.nose) { const d = th - rad(f.noseAt); s += f.nose * (.30 * g(d, .36) - .17 * g(d - .78, .34) - .05 * g(d + 1.0, .5)); }
+      const c = Math.cos(th), sn = Math.sin(th) / asp; return s / Math.sqrt(c * c + sn * sn) * Math.sqrt(1 / Math.max(asp, .3)) ** 0;
+    };
+  }
+  function petalFn(f) { if (f.petals < 2 || !f.petal) return null; const F = folds(f), a = f.petal * .30 / Math.sqrt(F.n); return th => { const x = F.n * F.turn(th) + F.ph; return a * F.size(th) * (Math.cos(x) - .16 * Math.cos(2 * x)); }; }
+  function waveFn(f) {
+    if (f.petals > 1 && Math.round(f.waves) === f.petals) { const F = folds(f), at = rad(f.waveAt) * .25; return th => (.5 + .5 * Math.cos(F.n * F.turn(th) + F.ph + at)) * Math.min(F.size(th), 1.4) * .8 + .1; }
+    const r = rng(f.seed + 91), p1 = r() * TAU, p2 = r() * TAU, irr = clamp(.25 + f.flow, 0, 1), n = Math.max(1, Math.round(f.waves));
+    return th => { const w = Math.cos(n * (th - rad(f.waveAt)) + (n > 1 ? .55 * irr * Math.sin(th + p1) : 0)); return (.5 + .5 * w) * (1 - .4 * irr * (.5 + .5 * Math.cos(th + p2)) * (n > 1 ? 1 : 0)); };
+  }
+  // ---------- side: slope angle runs smoothly along the curve ----------
+  function topCurve(f, T, R, N) {
+    const E = rad(f.lip < 0 ? mix(T.bowl ? 30 : 14, T.bowl ? -48 : -66, -f.lip) : mix(T.bowl ? 30 : 14, T.bowl ? 78 : 66, f.lip));
+    const u2 = 1 - mix(.18, T.bowl && f.lip < 0 ? mix(.62, .34, -f.lip) : .62, f.lipW), H = T.H * f.depth, dish = rad(f.dish * 7);
+    let a1 = T.flat * mix(1.05, .5, f.soft), w1 = mix(.22, T.bowl ? .8 : .68, f.soft);
+    const run = A => {
+      const p = [[0, 0, 0]]; let x = 0, z = 0, zm = 0;
+      const ph = u => dish * ss(0, .5, u) + (A - dish) * ss(a1, Math.min(a1 + w1, .97), u) + (E - A) * ss(u2, 1.0, u);
+      for (let i = 1; i <= N; i++) { const a = ph((i - .5) / N); x += Math.cos(a) / N; z += Math.sin(a) / N; zm = Math.max(zm, z); p.push([x, z, ph(i / N)]); }
+      return { p, x, zm: zm / x };
+    };
+    const goal = H / R; let best;
+    for (let k = 0; k < 12; k++) {
+      let lo = 0, hi = rad(83); best = run(hi);
+      if (best.zm >= goal) { for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2; best = run(m); if (best.zm > goal) hi = m; else lo = m; } break; }
+      a1 *= .72; w1 *= .84;
+    }
+    return { pts: best.p.map(([x, z, a]) => [x / best.x * R, z / best.x * R, a]), u2, a1 };
+  }
+  // Outside of a footed bowl: one fair curve from the foot to a tangent point high on the bowl. Of all the curves that
+  // stay outside the bowl it takes the one that bends least, so no step or corner is left between the two.
+  function footLine(env, G, rl, hp, zb0, rf, a0, rMax) {
+    const e = r => { const x = clamp(r / rl * G, 0, G - 1), i = Math.floor(x); return mix(env[i], env[i + 1], x - i) - zb0 + hp; }, dx = Math.sin(a0), dz = Math.cos(a0); let best = null;
+    for (let c = 0; c <= 22; c++) {
+      const rj = mix(rf * 1.12, rMax, c / 22), h = rl * .004, zj = e(rj), sl = (e(rj + h) - e(rj - h)) / (2 * h), n = Math.hypot(1, sl), jx = 1 / n, jz = sl / n; if (!(zj > 2) || rj < rf + 3 || sl < .12) continue;
+      const kj = ((e(rj + 3 * h) - 2 * e(rj) + e(rj - 3 * h)) / (9 * h * h)) / n ** 3, dist = Math.hypot(rj - rf, zj);
+      for (const p of [.22, .34, .48, .62]) for (const q of [.22, .34, .48, .62]) {
+        const X = [rf, rf + dx * dist * p, rj - jx * dist * q, rj], Z = [0, dz * dist * p, zj - jz * dist * q, zj], P = []; let ok = X[2] >= X[1] * .98 && Z[2] > 0 && Z[1] < zj, E = 0, area = 0, kl = 0;
+        for (let i = 0; ok && i <= 30; i++) { const t = i / 30, m = 1 - t, x = m * m * m * X[0] + 3 * m * m * t * X[1] + 3 * m * t * t * X[2] + t * t * t * X[3], z = m * m * m * Z[0] + 3 * m * m * t * Z[1] + 3 * m * t * t * Z[2] + t * t * t * Z[3]; if (i && (x <= P[i - 1][0] || z <= P[i - 1][1])) ok = false; const gap = e(x) - z; if (gap < -.25) ok = false; if (i) area += Math.max(gap, 0) * (x - P[i - 1][0]); P.push([x, z]); }
+        if (!ok) continue;
+        for (let i = 1; i < 30; i++) { const a = P[i - 1], b = P[i], d = P[i + 1], l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(d[0] - b[0], d[1] - b[1]), k = 2 * ((b[0] - a[0]) * (d[1] - b[1]) - (b[1] - a[1]) * (d[0] - b[0])) / (l1 * l2 * Math.hypot(d[0] - a[0], d[1] - a[1])); E += k * k * (l1 + l2) / 2; kl = k; }
+        const score = E * rl + Math.abs(kl - kj) * rl * .35 + area / (rl * rl) * 5; if (!best || score < best.score) best = { score, P, rj };
+      }
+    }
+    if (!best) return null; const P = best.P; let i = 0;
+    return { rj: best.rj, P, at: x => { if (x <= P[0][0]) return (x - rf) * dz / dx; if (x >= best.rj) return e(x); if (x < P[i][0]) i = 0; while (P[i + 1][0] < x) i++; const a = P[i], b = P[i + 1]; return mix(a[1], b[1], (x - a[0]) / (b[0] - a[0])); } };
+  }
+  function profile(f, T, opt = {}) {
+    const N = opt.n || 90, M = 700, R = T.W / 2, TC = topCurve(f, T, R, M), tc = TC.pts;
+    const floor = (T.tiny ? 3 : T.bowl ? 3.6 : 4.4) * f.wall, wall = (T.tiny ? 2.4 : T.bowl ? 2.9 : 3.7) * f.wall, edge = f.edge * (T.tiny ? .8 : 1);
+    const th = u => mix(mix(floor, wall, ss(.1, .6, u)), edge, ss(.45, 1, u));
+    // fine rings pressed into the lip (face side only)
+    const amp = f.rings * (T.tiny ? .5 : 1), top = tc.map(([x, z, a], i) => { const u = i / M, s = u * R; const w = amp ? amp * ss(TC.u2 - .02, TC.u2 + .1, u) * (1 - ss(.92, .985, u)) * (.5 - .5 * Math.cos(TAU * s / f.ringP)) : 0; return [x + Math.sin(a) * w, z - Math.cos(a) * w]; });
+    // round edge
+    const e = tc[M], hw = edge / 2, cx = e[0] + Math.sin(e[2]) * hw, cz = e[1] - Math.cos(e[2]) * hw, arc = [];
+    const nA = 14; for (let i = 1; i <= nA; i++) { const a = Math.PI / 2 - Math.PI * i / nA; const c = Math.cos(a), s = Math.sin(a); arc.push([cx + hw * (c * Math.cos(e[2]) - s * Math.sin(e[2])), cz + hw * (c * Math.sin(e[2]) + s * Math.cos(e[2]))]); }
+    // underside as an even offset, then read as a height over rho
+    const off = tc.map(([x, z, a], i) => { const t = th(i / M); return [x + Math.sin(a) * t, z - Math.cos(a) * t]; });
+    const L = arc[nA - 1]; off[M] = L;
+    // lower envelope of the offset: where a tight roll would fold the offset over itself, only its underside counts
+    const G = 3600, rl = L[0], env = new Float64Array(G + 1).fill(Infinity);
+    for (let i = 0; i < M; i++) { let a = off[i], b = off[i + 1]; if (a[0] > b[0]) [a, b] = [b, a]; const i0 = Math.max(0, Math.ceil(a[0] / rl * G - 1e-9)), i1 = Math.min(G, Math.floor(b[0] / rl * G + 1e-9)); for (let q = i0; q <= i1; q++) { const z = mix(a[1], b[1], (q / G * rl - a[0]) / (b[0] - a[0] || 1)); if (z < env[q]) env[q] = z; } }
+    if (!isFinite(env[0])) env[0] = off[0][1]; env[G] = L[1]; for (let q = 1; q <= G; q++) if (!isFinite(env[q])) env[q] = env[q - 1];
+    const under = r => { const x = clamp(r / rl * G, 0, G), i = Math.min(G - 1, Math.floor(x)); return mix(env[i], env[i + 1], x - i); };
+    const zb0 = under(0), stemH = T.bowl && !T.tiny ? Math.max(f.stem, T.stem ? .75 : 0) * T.W * (T.stem ? .40 : .26) : 0;
+    const hp = stemH > 2 ? stemH : f.ring, stem = stemH > 2;
+    // where the outside of the bowl starts to climb: the foot must stay under it, or a narrow rolled bowl would fill up solid
+    let rb = R; { const zc = zb0 + .09 * T.H * f.depth; for (let q = 0; q <= G; q++) if (env[q] > zc) { rb = q / G * rl; break; } }
+    const rf = stem ? Math.min(clamp(f.stemW, .2, .8) * R * (T.stem ? .85 : 1), Math.max(rb * 1.1, R * .2)) : Math.min(R * (T.bowl ? .42 : .58), rb), wr = stem ? Math.max(5, 4.4 * f.wall) : 6;
+    const tanO = Math.tan(rad(stem ? mix(5, 11, f.soft) : 24)), tanI = Math.tan(rad(stem ? 7 : 26)), hollow = hp > 0 && rf - wr > 7;
+    const K = stem ? Math.min(hp * 1.6, mix(8, 62, f.soft) * T.W / 150) : hp * .9, Ki = Math.min(hp * .8, 7), k0 = Math.min(2.4, Math.max(hp, .1) * .5);
+    const rc = T.bowl ? Math.min(R * .36, rb * .85) : R * (TC.a1 + .12), dr = T.bowl ? Math.min(R * .3, rb * .45) : R * .3, B = new Float64Array(G + 1);
+    let crest = 0; for (let q = 1; q <= G; q++) if (env[q] > env[crest]) crest = q;
+    const a0 = rad(mix(30, mix(5, 9, f.soft), ss(3, 42, hp))), FL = T.bowl && hp > 1 ? footLine(env, G, rl, hp, zb0, rf, a0, Math.min(rl * .9, crest / G * rl * .93)) : null; let inside = null;
+    if (FL) {
+      // the inside follows the outside at an even wall and sinks a little into the foot
+      const drop = .46 * hp * ss(6, 30, hp), roof = hp - drop, zf = roof + floor, O = new Float64Array(G + 1); for (let i = 0; i <= G; i++) O[i] = FL.at(i / G * rl);
+      const sm = Math.round(G * .018), O2 = O.slice(), i0 = Math.ceil(rf / rl * G); for (let pass = 0; pass < 3; pass++) { const src = O2.slice(); let acc = 0; const pre = new Float64Array(G + 2); for (let i = 0; i <= G; i++) pre[i + 1] = pre[i] + src[i]; for (let i = i0; i < G; i++) { const h = Math.min(sm, i - i0, G - i, Math.round(sm * 3 * (1 - ss(FL.rj / rl, FL.rj / rl + .08, i / G)))); acc = h > 0 ? (pre[i + h + 1] - pre[i - h]) / (2 * h + 1) : src[i]; O2[i] = Math.min(acc, src[i] + .15); } }
+      for (let i = i0; i <= G; i++) O[i] = O2[i];
+      const I = new Float64Array(G + 1).fill(-1e3); let m = 0; for (let i = Math.max(1, Math.floor(i0 * .7)); i < G; i++) { while (m < M && off[m][0] < i / G * rl) m++; const wl = Math.max(wall, th(m / M)), sl = (O[i + 1] - O[i - 1]) / (2 * rl / G), n = Math.hypot(1, sl), x = i / G * rl - sl / n * wl, z = O[i] + wl / n, q = Math.round(x / rl * G); for (let j = q - 2; j <= q + 2; j++) if (j >= 0 && j <= G && z > I[j]) I[j] = z; }
+      let lo = -1e3; for (let i = 0; i <= G; i++) { if (I[i] < lo) I[i] = lo; else lo = I[i]; }
+      // then a ball rolled along the inside rounds the turn from floor to wall
+      const g = 600, st = G / g, V = new Float64Array(g + 1), W = new Float64Array(g + 1), Y = new Float64Array(g + 1), ro = Math.max(9, rf * mix(.55, .85, ss(10, 40, hp))) / rl * g, no = Math.floor(ro), caps = Array.from({ length: no + 1 }, (_, d) => Math.sqrt(ro * ro - d * d) * rl / g);
+      for (let i = 0; i <= g; i++) V[i] = Math.max(I[i * st], zf + (i / g * rl) ** 2 / (R * 5) * (.3 + f.dish));
+      for (let i = 0; i <= g; i++) { let m = -1e3; for (let d = -no; d <= no; d++) { const j = Math.abs(i + d); if (j <= g) m = Math.max(m, V[j] + caps[Math.abs(d)]); } W[i] = m; }
+      for (let i = 0; i <= g; i++) { let m = 1e3; for (let d = -no; d <= no; d++) { const j = Math.abs(i + d); if (j <= g) m = Math.min(m, W[j] - caps[Math.abs(d)]); } Y[i] = m; }
+      for (let pass = 0; pass < 3; pass++) { const p = Y.slice(), h = 11; for (let i = 0; i <= g - h; i++) { let q = 0; for (let d = -h; d <= h; d++) q += p[Math.abs(i + d)]; Y[i] = Math.max(q / (2 * h + 1), p[i] - .12); } }
+      inside = x => { const y = clamp(x / rl * g, 0, g), i = Math.min(g - 1, Math.floor(y)); return mix(Y[i], Y[i + 1], y - i) + 40 * ss(FL.rj * .92, FL.rj * 1.12, x); };
+      for (let i = 0; i <= G; i++) { const x = i / G * rl, zi = hollow ? (rf - wr - x) / tanI : -99, ft = smax(smax(O[i], zi, k0), 0, k0); B[i] = x > rf ? ft : smin(ft, roof, Math.min(roof * .8, 7)); }
+    } else for (let i = 0; i <= G; i++) {
+      const r = i / G * rl, zb = under(r) - zb0;
+      if (hp <= 0) B[i] = zb * ss(rc, rc + dr, r) + (T.tiny ? .5 : 1) * (1 - ss(rc * .5, rc * .9, r));
+      else {
+        const zo = (r - rf) / tanO, zi = hollow ? (rf - wr - r) / tanI : -99, ft = smax(smax(zo, zi, k0), 0, k0);
+        B[i] = smin(zb + hp, ft, Math.max(.05, mix(Ki, K, ss(rf - wr * .5, rf + K * .25, r))));
+      }
+    }
+    let mn = Infinity; for (let i = 0; i <= G; i++) mn = Math.min(mn, B[i]);
+    // near the edge the underside must meet the round edge exactly
+    const dz = hp - zb0 - mn, w0 = rl * .9; for (let i = 0; i <= G; i++) { const r = i / G * rl; B[i] = mix(B[i] - mn, under(r) + dz, ss(w0, rl * .985, r)); }
+    const lift = p => [p[0], p[1] + dz], liftTop = inside ? p => [p[0], smin(p[1] + dz, inside(p[0]) - mn, 3)] : lift;
+    const ut = []; for (let i = G; i >= 0; i--) ut.push([i / G * rl, B[i]]);
+    const Nt = N, Nb = Math.round(N * .9), chain = resample(top.map(liftTop), Nt).concat(arc.map(lift)); const nTop = Nt;
+    const bot = resample(ut, Nb); for (let i = 1; i < bot.length; i++) chain.push(bot[i]);
+    chain[0][0] = 0; chain[chain.length - 1][0] = 0;
+    let kp = 0; for (let i = 0; i < chain.length; i++) if (chain[i][0] > chain[kp][0]) kp = i;
+    for (let i = kp - 1; i > 0; i--) if (chain[i][0] >= chain[i + 1][0]) chain[i][0] = chain[i + 1][0] - 1e-3;
+    for (let i = kp + 1; i < chain.length - 1; i++) if (chain[i][0] >= chain[i - 1][0]) chain[i][0] = chain[i - 1][0] - 1e-3;
+    return { chain, kp, nTop, join: FL ? FL.rj : 0, R, rl: chain[kp][0], hp, stem, contact: hp > 0 ? rf : rc * .95, inner: hp > 0 ? Math.max(0, rf - wr) : rc * .7, face: TC.a1, u2: TC.u2, floor, edge, H: Math.max(...chain.map(p => p[1])) };
+  }
+  // even steps along the curve, denser where it turns
+  function resample(p, n) {
+    const c = [0]; let ang = null, w = 0;
+    for (let i = 1; i < p.length; i++) { const dx = p[i][0] - p[i - 1][0], dz = p[i][1] - p[i - 1][1], a = Math.atan2(dz, dx), d = ang === null ? 0 : Math.abs(Math.atan2(Math.sin(a - ang), Math.cos(a - ang))); w += Math.hypot(dx, dz) + Math.min(d, .5) * p[p.length >> 1][0] * .35; ang = a; c.push(w); }
+    const o = []; let j = 0; for (let i = 0; i <= n; i++) { const t = w * i / n; while (j < p.length - 2 && c[j + 1] < t) j++; const q = clamp((t - c[j]) / (c[j + 1] - c[j] || 1), 0, 1); o.push([mix(p[j][0], p[j + 1][0], q), mix(p[j][1], p[j + 1][1], q)]); }
+    return o;
+  }
+  // ---------- the plan map ----------
+  function mapper(f, T, PR) {
+    const S = planFn(f, T), wv = waveFn(f), R = PR.rl, fw = T.bowl ? .75 : 1;
+    const amp = f.wave * T.W * (T.bowl ? .13 : .15) * fw, lift = f.lift * T.W * .16 * fw, la = rad(f.liftAt), oa = rad(f.offAt);
+    const w0 = T.bowl ? .3 : Math.max(.3, PR.face * .8), sw = f.swirl * 1.3, tab = 720, st = new Float64Array(tab + 1), wt = new Float64Array(tab + 1), PF = petalFn(f), pt = new Float64Array(tab + 1), gp0 = T.bowl ? Math.max(.42, PR.join ? PR.join / R * .72 : 0) : .3;
+    for (let i = 0; i <= tab; i++) { st[i] = S(i / tab * TAU); wt[i] = wv(i / tab * TAU); if (PF) pt[i] = PF(i / tab * TAU); }
+    const at = (A, th) => { let x = th / TAU; x = (x - Math.floor(x)) * tab; const i = Math.floor(x), q = x - i, m = i ? i - 1 : tab - 1, a = A[m], b = A[i], c = A[i + 1], d = A[(i + 2) % tab || (i + 2 === tab ? tab : 0)]; return b + .5 * q * (c - a + q * (2 * a - 5 * b + 4 * c - d + q * (3 * (b - c) + d - a))); };
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < tab; i++) { const a = i / tab * TAU, e = st[i] + pt[i], x = e * Math.cos(a), y = e * Math.sin(a); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const sc = T.W / Math.max(x1 - x0, y1 - y0) / R, cx = (x0 + x1) / 2 * sc * R, cy = (y0 + y1) / 2 * sc * R, mean = st.reduce((a, b) => a + b) / (tab + 1);
+    const offm = f.off * .26 * R * sc * mean;
+    const fn = (r, z, th) => {
+      const q = Math.min(r / R, 1), g = mix(f.follow, 1, ss(.12, 1, q)), t2 = th + sw * (1 - q) * (1 - q), s = mean + g * (at(st, t2) - mean) + (PF ? mix(f.follow * .12, 1, ss(gp0 * .6, 1.02, q)) * at(pt, t2) : 0), e = offm * (1 - ss(.15, 1, q)), k = r * sc * s;
+      const w = ss(w0, 1.04, q);
+      return [k * Math.cos(th) + e * Math.cos(oa) - cx, k * Math.sin(th) + e * Math.sin(oa) - cy, z + w * (amp * at(wt, t2) + lift * (.5 + .5 * Math.cos(th - la)))];
+    };
+    fn.scale = sc * mean; fn.centre = [offm * Math.cos(oa) - cx, offm * Math.sin(oa) - cy]; return fn;
+  }
+  function injective(F, PR) { // smallest radial stretch and area sign over the map
+    const n = 96, m = 28; let bad = 0; const row = [];
+    for (let i = 0; i <= m; i++) { const r = PR.rl * i / m, a = []; for (let j = 0; j < n; j++) a.push(F(r, 0, j / n * TAU)); row.push(a); }
+    const s0 = (PR.rl * F.scale / m);
+    for (let i = 1; i <= m; i++) for (let j = 0; j < n; j++) { const a = row[i - 1][j], b = row[i][j], c = row[i][(j + 1) % n], d = row[i - 1][(j + 1) % n]; const A = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) + (c[0] - a[0]) * (d[1] - a[1]) - (c[1] - a[1]) * (d[0] - a[0]); const ref = 2 * s0 * s0 * (i - .5) * TAU / n * m / m; if (A < ref * .16) bad++; }
+    return bad;
+  }
+  function gridIndex(n, na) {
+    const I = new Uint32Array(((n - 3) * 2 + 2) * na * 3), last = (n - 2) * na + 1; let t = 0; const id = (i, j) => 1 + (i - 1) * na + j % na;
+    for (let j = 0; j < na; j++) { I[t++] = 0; I[t++] = id(1, j); I[t++] = id(1, j + 1); }
+    for (let i = 1; i < n - 2; i++) for (let j = 0; j < na; j++) { const a = id(i, j), b = id(i + 1, j), c = id(i + 1, j + 1), d = id(i, j + 1); I[t++] = a; I[t++] = b; I[t++] = c; I[t++] = a; I[t++] = c; I[t++] = d; }
+    for (let j = 0; j < na; j++) { I[t++] = id(n - 2, j); I[t++] = last; I[t++] = id(n - 2, j + 1); } return I;
+  }
+  function build(type, form, sizes, opt = {}) {
+    const T = Object.assign({}, TYPES[type]), sz = sizes && sizes[type]; if (sz) { if (sz.W) T.W = sz.W; if (sz.H) T.H = sz.H; }
+    let f = Object.assign({}, DEF, form), PR = profile(f, T, opt), F, eased = 0;
+    for (; eased < 14; eased++) { F = mapper(f, T, PR); if (!injective(F, PR)) break; f = Object.assign({}, f, { petal: f.petal * .86, nose: f.nose * .88, flow: f.flow * .9, off: f.off * .82, swirl: f.swirl * .85, long: f.long * .95 }); }
+    const na = opt.na || 180, C = PR.chain, n = C.length, V = new Float32Array(((n - 2) * na + 2) * 3), Q = new Float32Array((n - 2) * na + 2);
+    const put = (i, p, q) => { V[i * 3] = p[0]; V[i * 3 + 1] = p[1]; V[i * 3 + 2] = p[2]; Q[i] = q; };
+    put(0, F(0, C[0][1], 0), 0); for (let i = 1; i < n - 1; i++) for (let j = 0; j < na; j++) put(1 + (i - 1) * na + j, F(C[i][0], C[i][1], j / na * TAU), i <= PR.nTop ? C[i][0] / PR.rl : 2);
+    const last = (n - 2) * na + 1; put(last, F(0, C[n - 1][1], 0), 2);
+    // rest exactly on the table
+    let mz = Infinity; for (let i = 2; i < V.length; i += 3) mz = Math.min(mz, V[i]); for (let i = 2; i < V.length; i += 3) V[i] -= mz;
+    const I = gridIndex(n, na);
+    const pc = { type, T, form: f, PR, F, na, n, kp: PR.kp, positions: V, indices: I, q: Q, eased, zOff: mz };
+    pc.stats = stats(pc); return pc;
+  }
+  const vert = (pc, i, j) => { const k = i === 0 ? 0 : i === pc.n - 1 ? (pc.n - 2) * pc.na + 1 : 1 + (i - 1) * pc.na + ((j % pc.na) + pc.na) % pc.na; return [pc.positions[k * 3], pc.positions[k * 3 + 1], pc.positions[k * 3 + 2]]; };
+  function volume(p, I) { let v = 0; for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3; v += (p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) - p[a + 1] * (p[b] * p[c + 2] - p[b + 2] * p[c]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c])) / 6; } return v; }
+  function stats(pc) {
+    const V = pc.positions, bb = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < V.length; i++) { const a = i % 3; if (V[i] < bb[a]) bb[a] = V[i]; if (V[i] > bb[a + 3]) bb[a + 3] = V[i]; }
+    // locked area: any face of the upper skin looking down, or of the under skin looking up
+    let lock = 0, tot = 0, steep = 90; const I = pc.indices, split = 1 + (pc.kp - 1) * pc.na, cm = [0, 0, 0]; let vol = 0;
+    for (let t = 0; t < I.length; t += 3) {
+      const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, ux = V[b] - V[a], uy = V[b + 1] - V[a + 1], uz = V[b + 2] - V[a + 2], wx = V[c] - V[a], wy = V[c + 1] - V[a + 1], wz = V[c + 2] - V[a + 2];
+      const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, A = Math.hypot(nx, ny, nz) / 2; tot += A;
+      const hiI = Math.max(I[t], I[t + 1], I[t + 2]), up = hiI < split + pc.na, s = up ? nz : -nz, nearEdge = Math.abs(hiI - split) < 12 * pc.na; if (s < -1e-4 * A) lock += A; else if (A > .5 && !nearEdge && Math.min(I[t], I[t + 1], I[t + 2]) > pc.na) { const d = Math.asin(clamp(s / (2 * A), -1, 1)) * 180 / Math.PI; steep = Math.min(steep, d); }
+      const v = (V[a] * (V[b + 1] * V[c + 2] - V[b + 2] * V[c + 1]) - V[a + 1] * (V[b] * V[c + 2] - V[b + 2] * V[c]) + V[a + 2] * (V[b] * V[c + 1] - V[b + 1] * V[c])) / 6; vol += v; for (let q = 0; q < 3; q++) cm[q] += v * (V[a + q] + V[b + q] + V[c + q]) / 4;
+    }
+    for (let q = 0; q < 3; q++) cm[q] /= vol;
+    let rim = Infinity, rimHi = 0; const cols = []; for (let j = 0; j < pc.na; j++) { let m = 0; for (let i = 1; i <= pc.kp; i++) m = Math.max(m, V[(1 + (i - 1) * pc.na + j) * 3 + 2]); rim = Math.min(rim, m); rimHi = Math.max(rimHi, m); }
+    let cap = 0; for (let i = 1; i < pc.kp; i++) for (let j = 0; j < pc.na; j++) { const a = vert(pc, i, j), b = vert(pc, i + 1, j), c = vert(pc, i + 1, j + 1), d = vert(pc, i, j + 1), zz = (a[2] + b[2] + c[2] + d[2]) / 4; if (zz < rim) cap += (rim - zz) * Math.abs((b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0])); }
+    // stands: centre of mass inside the resting ring
+    const fc = pc.F.centre, cr = []; for (let j = 0; j < 48; j++) { const p = pc.F(pc.PR.contact, 0, j / 48 * TAU); cr.push([p[0], p[1]]); }
+    let inside = 1e9; for (let j = 0; j < 48; j++) { const a = cr[j], b = cr[(j + 1) % 48], L = Math.hypot(b[0] - a[0], b[1] - a[1]); inside = Math.min(inside, ((b[0] - a[0]) * (cm[1] - a[1]) - (b[1] - a[1]) * (cm[0] - a[0])) / L); }
+    return { W: bb[3] - bb[0], D: bb[4] - bb[1], H: bb[5], bb, vol, grams: vol * 2.4 / 1000, capacityMl: cap / 1000, rimLow: rim, rimHigh: rimHi, lock: lock / tot * 100, draft: steep, tip: Math.atan2(inside, cm[2]) * 180 / Math.PI, footD: 2 * pc.PR.contact * pc.F.scale, pitch: pitch(pc), edge: pc.PR.edge };
+  }
+  // height added by each identical piece in a stack
+  function pitch(pc) {
+    const C = pc.PR.chain, kp = pc.kp, T = C.slice(0, kp + 1), B = C.slice(kp).reverse(); let i = 0, m = 0;
+    const at = (A, r) => { let lo = 0, hi = A.length - 1; while (hi - lo > 1) { const c = (lo + hi) >> 1; if (A[c][0] > r) hi = c; else lo = c; } return mix(A[lo][1], A[hi][1], clamp((r - A[lo][0]) / (A[hi][0] - A[lo][0] || 1), 0, 1)); };
+    for (i = 0; i <= 600; i++) { const r = pc.PR.rl * i / 600 * .9995; m = Math.max(m, at(T, r) - at(B, r)); } return m + .3;
+  }
+  // ---------- mold ----------
+  function rings2mesh(rows, na, closed, pole0, pole1) {
+    const V = [], I = []; for (const r of rows) for (const p of r) V.push(p[0], p[1], p[2]); const n = rows.length;
+    for (let i = 0; i < n - (closed ? 0 : 1); i++) for (let j = 0; j < na; j++) { const a = i * na + j, b = ((i + 1) % n) * na + j, c = ((i + 1) % n) * na + (j + 1) % na, d = i * na + (j + 1) % na; I.push(a, b, c, a, c, d); }
+    if (pole0) { const k = V.length / 3; V.push(...pole0); for (let j = 0; j < na; j++) I.push(k, j, (j + 1) % na); }
+    if (pole1) { const k = V.length / 3, o = (n - 1) * na; V.push(...pole1); for (let j = 0; j < na; j++) I.push(o + j, k, o + (j + 1) % na); }
+    const m = { positions: new Float32Array(V), indices: new Uint32Array(I) }; if (volume(m.positions, m.indices) < 0) for (let t = 0; t < I.length; t += 3) { const x = m.indices[t + 1]; m.indices[t + 1] = m.indices[t + 2]; m.indices[t + 2] = x; }
+    m.vol = Math.abs(volume(m.positions, m.indices)); return m;
+  }
+  // k = print scale. The parting surface runs level outwards from the widest line; natches are smooth bumps in it, shared by both halves.
+  function mold(pc, k, o = {}) {
+    const na = pc.na, wall = o.wall || 32, base = o.base || 26, sp = Math.min(o.sprue === undefined ? 11 : o.sprue, pc.maxSprue ? pc.maxSprue * k : 99), s = pc.stats, round = !!o.round, S = p => [p[0] * k, p[1] * k, p[2] * k];
+    const row = i => { const r = []; for (let j = 0; j < na; j++) r.push(S(vert(pc, i, j))); return r; }, E = row(pc.kp);
+    let a = s.W * k / 2 + wall, b = s.D * k / 2 + wall; if (round) a = b = Math.max(a, b); const ex = round ? 2 : 5;
+    const out = E.map(p => { const t = Math.atan2(p[1], p[0]), c = Math.cos(t), q = Math.sin(t), r = (Math.abs(c / a) ** ex + Math.abs(q / b) ** ex) ** (-1 / ex); return [r * c, r * q, p[2]]; });
+    const M = o.rings || 26, nat = []; const nN = 4; for (let i = 0; i < nN; i++) { const t0 = (i + .5) / nN * TAU + .12 * i; let bj = 0, bd = 9; E.forEach((p, j) => { const d = Math.abs(Math.atan2(Math.sin(Math.atan2(p[1], p[0]) - t0), Math.cos(Math.atan2(p[1], p[0]) - t0))); if (d < bd) { bd = d; bj = j; } }); const p = E[bj], q = out[bj], L = Math.hypot(q[0] - p[0], q[1] - p[1]), t = .52; nat.push([mix(p[0], q[0], t), mix(p[1], q[1], t), Math.min(10, L * .33)]); }
+    const part = []; for (let m = 1; m <= M; m++) { const t = m / M; part.push(E.map((p, j) => { const q = out[j], x = mix(p[0], q[0], t), y = mix(p[1], q[1], t); let z = p[2]; if (m < M) for (const n of nat) { const d = Math.hypot(x - n[0], y - n[1]) / n[2]; if (d < 1) z += n[2] * .55 * (.5 + .5 * Math.cos(Math.PI * d)); } return [x, y, z]; })); }
+    const zt = s.H * k + base, zb = -base, face = []; for (let i = 1; i < pc.kp; i++) face.push(row(i)); face.push(E, ...part, out.map(p => [p[0], p[1], zt]));
+    const F = rings2mesh(face, na, false, S(vert(pc, 0, 0)), [0, 0, zt]);
+    const back = [out.map(p => [p[0], p[1], zb]), ...part.slice().reverse(), E]; let i = pc.kp + 1; const c0 = S(vert(pc, pc.n - 1, 0)); let hole = null;
+    for (; i < pc.n - 1; i++) { const r = row(i); if (sp && r.every(p => Math.hypot(p[0] - c0[0], p[1] - c0[1]) < sp * 1.02 || false)) { hole = r; break; } back.push(r); }
+    let B; if (sp && hole) { const cir = (R, z) => hole.map(p => { const d = Math.hypot(p[0] - c0[0], p[1] - c0[1]) || 1; return [c0[0] + (p[0] - c0[0]) / d * R, c0[1] + (p[1] - c0[1]) / d * R, z]; }); back.push(cir(sp, hole[0][2]), cir(sp * 1.55, zb)); B = rings2mesh(back, na, true); } else B = rings2mesh(back, na, false, [0, 0, zb], c0);
+    return { face: F, back: B, size: [2 * a, 2 * b, zt - zb], parting: E, sprue: hole ? [c0[0], c0[1], sp] : null };
+  }
+
+  // ---------- slab: a rounded rectangle with tapered sides ----------
+  const SLABDEF = { L: 300, B: 180, T: 8, taper: 45, dir: 'base', corner: 10, soft: 1, tray: 0, rim: 9, under: 0, end: 0 };
+  const SLIM = { L: [80, 500], B: [50, 400], T: [5, 10], taper: [3, 75], corner: [.5, 120], soft: [.3, 4], tray: [0, 45], rim: [4, 40], under: [0, 40], end: [0, .6] };
+  function tidySlab(s) { s = Object.assign({}, SLABDEF, s); for (const k in SLIM) s[k] = +clamp(+s[k] || 0, SLIM[k][0], SLIM[k][1]).toFixed(k === 'end' ? 2 : 1); if (s.dir !== 'top') s.dir = 'base'; return s; }
+  function slabChain(s) {
+    const R = Math.min(s.L, s.B) / 2, T = s.T, tn = Math.tan(rad(s.taper)), tO = Math.min(tn, .55 * R / T), under = Math.min(s.under, T - 4), u = under > 1 ? under : 0;
+    const h = Math.min(s.tray, T - u - 3.5), dish = h > .8, up = s.dir === 'base' ? R : R - tO * T, dn = s.dir === 'base' ? R - tO * T : R, rim = Math.min(s.rim, up * .35);
+    const tI = dish ? Math.min(s.dir === 'base' ? Math.max(tn, .12) : .3, (up * .6 - rim) / h) : 0, P = [[0, dish ? T - h : T]];
+    if (dish) P.push([up - rim - tI * h, T - h], [up - rim, T]); P.push([up, T], [dn, 0]);
+    if (u) { const w = Math.min(10, dn * .25), t2 = Math.min(.27, (dn * .5) / u); P.push([dn - w, 0], [dn - w - t2 * u, u]); } P.push([0, u]);
+    // round every corner of the section, then add rings on the long flats
+    const o = [P[0]], soft = (i, l1, l2) => Math.min(P[i][0] === (dish ? up - rim - tI * h : -1) ? Math.max(s.soft, 3) : s.soft, 1e9);
+    for (let i = 1; i < P.length - 1; i++) {
+      const a = P[i - 1], b = P[i], c = P[i + 1], l1 = Math.hypot(a[0] - b[0], a[1] - b[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]), d1 = [(a[0] - b[0]) / l1, (a[1] - b[1]) / l1], d2 = [(c[0] - b[0]) / l2, (c[1] - b[1]) / l2];
+      const an = Math.acos(clamp(d1[0] * d2[0] + d1[1] * d2[1], -1, 1)); let r = soft(i), t = r / Math.tan(an / 2); const tm = Math.min(l1, l2) * .47; if (t > tm) { t = tm; r = t * Math.tan(an / 2); }
+      const m = [d1[0] + d2[0], d1[1] + d2[1]], ml = Math.hypot(...m), q = r / Math.sin(an / 2), ce = [b[0] + m[0] / ml * q, b[1] + m[1] / ml * q], p1 = [b[0] + d1[0] * t, b[1] + d1[1] * t], p2 = [b[0] + d2[0] * t, b[1] + d2[1] * t];
+      const a0 = Math.atan2(p1[1] - ce[1], p1[0] - ce[0]); let da = Math.atan2(p2[1] - ce[1], p2[0] - ce[0]) - a0; da = Math.atan2(Math.sin(da), Math.cos(da)); const n = 9; for (let k = 0; k <= n; k++) o.push([ce[0] + r * Math.cos(a0 + da * k / n), ce[1] + r * Math.sin(a0 + da * k / n)]);
+    }
+    o.push(P[P.length - 1]); const out = [o[0]];
+    for (let i = 1; i < o.length; i++) { const a = o[i - 1], b = o[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); const ts = []; const n = Math.max(1, Math.ceil(l / 6)); for (let k = 1; k < n; k++) ts.push(k / n); if (a[0] === 0 || b[0] === 0) for (const r of [.6, 1.4, 2.6, 4]) if (r < l) ts.push(a[0] === 0 ? r / l : 1 - r / l); ts.sort((x, y) => x - y); for (const t of ts) out.push([mix(a[0], b[0], t), mix(a[1], b[1], t)]); out.push(b); }
+    let kp = 0; out.forEach((p, i) => { if (p[0] > out[kp][0]) kp = i; });
+    return { chain: out, kp, nTop: kp, R, rl: out[kp][0], inner: Math.min(...P.filter(p => p[0] > 0).map(p => p[0])) - s.soft, contact: dn, face: .5, hp: u, edge: s.soft, H: T, dish: dish ? h : 0, u, thick: dish ? Math.max(T - h - u, rim) : T - u, lines: [dish ? up - rim : 0, dish ? up - rim - tI * h : 0, s.dir === 'base' ? 0 : up].filter(Boolean) };
+  }
+  function slab(s, opt = {}) {
+    s = tidySlab(s); const PR = slabChain(s), a = s.L / 2, b = s.B / 2, m = Math.min(a, b), C = PR.chain, na = (opt.na || 256) * (opt.na > 130 ? 2 : 1), rk = PR.inner * .85, c0 = Math.min(s.corner, m * .98);
+    // outside the flat every ring moves in evenly, so all four sides keep the same taper; inside it the rings close
+    // along the same rays to a true circle, so the pour hole is round on any proportion
+    const Ak = a - (PR.rl - rk), Bk = b - (PR.rl - rk), ro = .8 * Math.min(Ak, Bk);
+    const F = (r, z, th) => {
+      const out = r >= rk, A = out ? a - (PR.rl - r) : Ak, B = out ? b - (PR.rl - r) : Bk, c = c0 * Math.min(A, B) / m, x = ((th / TAU * 4) % 4 + 4) % 4, q = Math.floor(x + 1e-9); let t = clamp(x - q, 0, 1); if (q % 2) t = 1 - t;
+      let X, Y; if (t < .36) { X = A; Y = (B - c) * t / .36; } else if (t > .64) { X = (A - c) * (1 - t) / .36; Y = B; } else { const g = (t - .36) / .28 * Math.PI / 2; X = A - c + c * Math.cos(g); Y = B - c + c * Math.sin(g); }
+      if (!out) { const l = Math.hypot(X, Y), w = r / rk, k = w <= .5 ? ro * w * 2 : mix(ro, l, w * 2 - 1); X *= k / l; Y *= k / l; }
+      if (q === 1 || q === 2) X = -X; if (q > 1) Y = -Y; return [X, Y * (1 - s.end * (.5 + .5 * X / a)), z];
+    };
+    F.scale = 1; F.centre = [0, 0]; const n = C.length, V = new Float32Array(((n - 2) * na + 2) * 3), Q = new Float32Array((n - 2) * na + 2), put = (i, p, q) => { V.set(p, i * 3); Q[i] = q; };
+    put(0, [0, 0, C[0][1]], 0); for (let i = 1; i < n - 1; i++) for (let j = 0; j < na; j++) put(1 + (i - 1) * na + j, F(C[i][0], C[i][1], j / na * TAU), i <= PR.kp ? C[i][0] / PR.rl : 2); const last = (n - 2) * na + 1; put(last, [0, 0, C[n - 1][1]], 2);
+    const pc = { type: 'slab', T: { label: 'Slab', W: s.L, H: s.T }, form: s, slab: true, PR, F, na, n, kp: PR.kp, positions: V, indices: gridIndex(n, na), q: Q, eased: 0, zOff: 0 }; pc.maxSprue = ro * .85; pc.stats = stats(pc); return pc;
+  }
+  function ideaSlab(rnd = Math.random) {
+    const u = (a, b) => a + (b - a) * rnd(), five = v => Math.round(v / 5) * 5, L = five(u(110, 430)), B = five(Math.max(60, L * (rnd() < .2 ? 1 : u(.25, .85))));
+    return tidySlab({ L, B, T: Math.round(u(5, 10) * 2) / 2, taper: Math.round(u(10, 72)), corner: rnd() < .4 ? u(1, 6) : u(6, Math.min(L, B) * .3), soft: u(.5, 2.4) });
+  }
+  function nearSlab(s0, rnd = Math.random) { const s = Object.assign({}, s0), v = (k, a) => { s[k] = s0[k] + (rnd() - .5) * 2 * a; }; v('L', s0.L * .22); v('B', s0.B * .22); v('T', 1.5); v('taper', 16); v('corner', 2 + s0.corner * .5); v('soft', .6); s.L = Math.round(s.L); s.B = Math.round(s.B); return tidySlab(s); }
+  const scaled = (pc, k) => ({ positions: pc.positions.map(v => v * k), indices: pc.indices });
+  function stl(m, name) {
+    const p = m.positions, I = m.indices, n = I.length / 3, b = new ArrayBuffer(84 + n * 50), d = new DataView(b), h = ('Plate Please ' + (name || '')).slice(0, 79); for (let i = 0; i < h.length; i++) d.setUint8(i, h.charCodeAt(i) & 127); d.setUint32(80, n, true); let o = 84;
+    for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, q = I[t + 1] * 3, c = I[t + 2] * 3, ux = p[q] - p[a], uy = p[q + 1] - p[a + 1], uz = p[q + 2] - p[a + 2], wx = p[c] - p[a], wy = p[c + 1] - p[a + 1], wz = p[c + 2] - p[a + 2]; let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const l = Math.hypot(nx, ny, nz) || 1; for (const v of [nx / l, ny / l, nz / l, p[a], p[a + 1], p[a + 2], p[q], p[q + 1], p[q + 2], p[c], p[c + 1], p[c + 2]]) { d.setFloat32(o, v, true); o += 4; } o += 2; }
+    return new Uint8Array(b);
+  }
+  const outline = pc => Array.from({ length: pc.na }, (_, j) => vert(pc, pc.kp, j));
+  const section = (pc, j) => { const a = [], b = []; for (let i = 0; i < pc.n; i++) { a.push(vert(pc, i, j)); b.push(vert(pc, i, j + pc.na / 2)); } return a.concat(b.reverse()); };
+  const isRound = f => !(f.long || f.flow > .001 || (f.petals > 1 && f.petal) || f.nose || f.off || f.wave || f.lift);
+
+  // ---------- random ideas ----------
+  const FEEL = ['liquid', 'pebble', 'petal', 'body'];
+  function idea(feel, wild, rnd = Math.random) {
+    const R = rnd, u = (a, b) => a + (b - a) * R(), one = p => R() < p, w = .35 + .95 * wild, f = Object.assign({}, DEF, { seed: 1 + Math.floor(R() * 99999) });
+    const k = feel && feel !== 'any' ? feel : FEEL[Math.floor(R() * 4)];
+    Object.assign(f, { depth: u(.8, 1.25), soft: u(.45, 1), dish: u(.1, .8), lipW: u(.2, .9), edge: +u(1.2, 3).toFixed(1), noseAt: u(-180, 180), offAt: u(0, 360), liftAt: u(0, 360), waveAt: u(0, 360), stem: one(.6) ? u(.1, .8) : 0, stemW: u(.32, .55), follow: u(.1, .8) });
+    f.lip = one(.4) ? -u(.35, 1) : u(-.2, .6);
+    if (k === 'liquid') Object.assign(f, { flow: u(.4, 1) * w, wave: u(.25, .8) * w, waves: Math.round(u(2, 4.4)), swirl: (R() - .5) * 1.4 * w, nose: one(.5) ? u(.3, .8) * w : 0, off: one(.4) ? u(.2, .7) * w : 0, long: one(.4) ? u(.1, .5) : 0 });
+    if (k === 'pebble') Object.assign(f, { flow: u(.4, 1.1) * w, long: u(0, .6), edge: +u(2.6, 6).toFixed(1), off: one(.6) ? u(.3, .9) * w : 0, lift: one(.35) ? u(.1, .5) * w : 0, soft: u(.7, 1), lip: u(-.1, .7), follow: u(.5, 1), nose: one(.35) ? u(.2, .6) * w : 0 });
+    if (k === 'petal') { const n = Math.round(u(3, 8.4)); Object.assign(f, { petals: n, petal: u(.4, 1.05) * w, loose: u(.55, 1), flow: u(.05, .5) * w, waves: n, wave: one(.65) ? u(.15, .6) * w : 0, swirl: one(.6) ? (R() - .5) * 1.6 * w : 0, edge: +u(.9, 2.2).toFixed(1), follow: u(0, .5), lip: one(.35) ? -u(.2, .8) : u(0, .5) }); }
+    if (k === 'body') Object.assign(f, { edge: +u(3, 7).toFixed(1), lip: one(.7) ? -u(.5, 1) : u(.4, .9), lipW: u(.55, 1), soft: u(.7, 1), flow: u(0, .7) * w, off: one(.5) ? u(.2, .8) * w : 0, lift: one(.4) ? u(.15, .6) * w : 0, wave: one(.4) ? u(.1, .5) * w : 0, waves: Math.round(u(1, 3.3)), rings: one(.25) ? +u(.12, .3).toFixed(2) : 0, depth: u(1, 1.45) });
+    return tidy(f);
+  }
+  const LIM = { long: [0, 1], flow: [0, 1.4], petals: [0, 12], petal: [0, 1.2], loose: [0, 1], nose: [0, 1], off: [0, 1], follow: [0, 1], swirl: [-1, 1], depth: [.5, 1.8], soft: [0, 1], dish: [0, 1], lip: [-1, 1], lipW: [0, 1], wave: [0, 1], waves: [1, 9], lift: [0, 1], wall: [.6, 1.6], edge: [.6, 8], stem: [0, 1], stemW: [.25, .7], ring: [0, 6], rings: [0, .4] };
+  function tidy(f) { for (const k in LIM) f[k] = +clamp(f[k], LIM[k][0], LIM[k][1]).toFixed(3); for (const k of ['noseAt', 'offAt', 'liftAt', 'waveAt']) f[k] = Math.round(((f[k] + 180) % 360 + 360) % 360 - 180); f.petals = Math.round(f.petals); if (f.petals === 1) f.petals = 0; f.waves = Math.round(f.waves); return f; }
+  function near(f0, amt, rnd = Math.random) {
+    const f = Object.assign({}, f0), d = { long: .3, flow: .35, petal: .35, nose: .35, off: .35, follow: .35, swirl: .4, depth: .3, soft: .3, dish: .35, lip: .5, lipW: .35, wave: .35, lift: .3, edge: 1.4, stem: .3, stemW: .1 };
+    for (const k in d) if ((f0[k] !== 0 || rnd() < .12) && rnd() < .7) f[k] = f0[k] + (rnd() - .5) * 2 * d[k] * amt * (f0[k] === 0 ? .7 : 1); if (rnd() < .5) f.seed = 1 + Math.floor(rnd() * 99999); if (rnd() < .3 && f.waves) f.waves += rnd() < .5 ? -1 : 1; return tidy(f);
+  }
+  return { TAU, TYPES, ORDER, DEF, LIM, FEEL, build, mold, scaled, stl, vert, outline, section, volume, idea, near, tidy, isRound, slab, ideaSlab, nearSlab, tidySlab, SLABDEF, clamp, mix, rng, pitch, profile };
+})();
+
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const FIRST = [
+  ['Fold', { flow: .55, nose: .95, noseAt: -40, wave: .7, waves: 2, waveAt: -40, soft: 1, dish: .7, lip: .1, lipW: .6, edge: 1.3, off: .35, offAt: 140, stem: .5, stemW: .36, follow: .25, swirl: .2, seed: 12 }],
+  ['Bell', { flow: 0, lip: -.85, lipW: .75, edge: 4.5, soft: .8, depth: 1.45, dish: .5, rings: .16, stem: .1, seed: 4 }],
+  ['Tide', { flow: .5, wave: .55, waves: 3, soft: .8, lip: .3, edge: 1.8, swirl: .25, depth: .8, stem: .3, seed: 31 }],
+  ['Pebble', { flow: .95, long: .22, soft: 1, dish: .8, lip: .55, edge: 5, off: .3, offAt: 200, follow: .8, seed: 58 }],
+  ['Bloom', { petals: 5, petal: .75, waves: 5, wave: .3, flow: .15, soft: .8, lip: .1, edge: 1.4, swirl: .5, follow: .15, stem: .4, seed: 9 }],
+  ['Pool', { flow: .4, off: .85, offAt: 215, lip: -.45, lipW: .9, edge: 3, soft: .75, depth: 1.2, follow: .15, seed: 21 }],
+  ['Sail', { flow: .55, lift: .75, liftAt: 60, nose: .35, noseAt: 60, soft: .9, lip: .15, edge: 1.5, seed: 77, stem: .5 }],
+  ['Swell', { flow: .6, lip: -1, lipW: 1, edge: 6.5, soft: 1, depth: 1.5, wave: .22, waves: 2, seed: 43, stem: 0 }],
+  ['Veil', { flow: .1, lip: .35, lipW: .3, soft: 1, dish: .8, edge: .9, stem: .7, stemW: .34, depth: 1.15, seed: 2 }],
+].map(([n, f]) => [n, PL.tidy({ ...PL.DEF, ...f })]);
+const SLABS = [{}, { L: 380, B: 130, T: 7, taper: 60, corner: 6 }, { L: 210, B: 210, T: 8, taper: 45, corner: 16 }, { L: 280, B: 180, T: 10, taper: 70, corner: 24, soft: 1.6 }, { L: 360, B: 90, T: 9, taper: 20, corner: 3 }, { L: 160, B: 100, T: 6, taper: 55, corner: 8 }, { L: 320, B: 220, T: 10, taper: 30, corner: 40, soft: 2 }, { L: 240, B: 150, T: 5, taper: 45, corner: 1, soft: .4 }, { L: 120, B: 120, T: 7, taper: 65, corner: 5 }].map(s => PL.tidySlab(s)), slabName = s => `${Math.round(s.L)} × ${Math.round(s.B)}`;
+const isSlab = () => P.kind === 'slab', cur = () => isSlab() ? P.slab : P.form, setCur = f => { if (isSlab()) P.slab = clone(f); else P.form = clone(f); }, make = (t, q) => isSlab() ? PL.slab(P.slab, q) : PL.build(t, P.form, P.sizes, q);
+const START = { name: 'Untitled service', kind: 'curvy', slab: clone(SLABS[0]), form: clone(FIRST[0][1]), sizes: {}, on: Object.fromEntries(PL.ORDER.map(t => [t, true])), active: 'large', show: 'table', glaze: 'gloss', cam: 'three', feel: 'any', wild: .55, prod: 'cast', shrink: 18, wallM: 32, sprue: 11, which: 'all', res: 'std' };
+let P = clone(START), ideas = clone(FIRST), hist = [], fut = [], built = {}, pc = null;
+try { const s = JSON.parse(localStorage.getItem('plate-please-3') || 'null'); if (s && s.form) { if (s.form.loose === undefined) s.form.loose = 0; const o = { flow: .35, nose: .85, noseAt: -38, dish: .5, stemW: .4, seed: 12, petals: 0 }, old = Object.keys(o).every(k => s.form[k] === o[k]) && !(s.name && s.name !== START.name); if (old) { s.form = clone(START.form); s.show = 'table'; } P = { ...clone(START), ...s, form: PL.tidy({ ...PL.DEF, ...s.form }), slab: PL.tidySlab(s.slab), on: { ...START.on, ...s.on } }; if (!PL.TYPES[P.active]) P.active = 'large'; } } catch (e) { }
+const persist = () => { try { localStorage.setItem('plate-please-3', JSON.stringify(P)); } catch (e) { } };
+const snap = () => JSON.stringify({ kind: P.kind, slab: P.slab, form: P.form, sizes: P.sizes, on: P.on });
+function push() { const s = snap(); if (hist[hist.length - 1] !== s) hist.push(s); if (hist.length > 80) hist.shift(); fut = []; }
+function restore(from, to) { if (!from.length) return; to.push(snap()); const k0 = P.kind; Object.assign(P, JSON.parse(from.pop())); if (P.kind !== k0) kindUI(); syncAll(); refresh(); }
+
+// ---------- sliders ----------
+const pct = v => Math.round(v * 100) + '%', deg = v => v + '°', mm = v => (+v).toFixed(1) + ' mm';
+const SL = {
+  plan: [['long', 'Long', 0, 1, .01, pct], ['flow', 'Free curve', 0, 1.4, .01, pct], ['nose', 'Pulled lip', 0, 1, .01, pct], ['noseAt', 'Pulled where', -180, 180, 1, deg], ['petals', 'Petals', 0, 12, 1, v => v < 2 ? 'none' : v], ['petal', 'Petal depth', 0, 1.2, .01, pct], ['loose', 'Petals differ', 0, 1, .01, v => v < .05 ? 'all alike' : pct(v)], ['swirl', 'Swirl', -1, 1, .01, pct], ['off', 'Centre moves', 0, 1, .01, pct], ['offAt', 'Moves where', -180, 180, 1, deg], ['follow', 'Centre follows', 0, 1, .01, v => v < .15 ? 'round' : pct(v)], ['seed', 'Variation', 1, 300, 1, v => v > 300 ? '#' + v : v]],
+  side: [['depth', 'Depth', .5, 1.8, .01, pct], ['soft', 'Softness', 0, 1, .01, pct], ['dish', 'Curved centre', 0, 1, .01, v => v < .03 ? 'flat' : pct(v)], ['lip', 'Lip', -1, 1, .01, v => v < -.12 ? 'rolls over' : v > .3 ? 'stands up' : 'open'], ['lipW', 'Lip width', 0, 1, .01, pct], ['wall', 'Wall', .6, 1.6, .01, pct]],
+  wave: [['wave', 'Wave height', 0, 1, .01, pct], ['waves', 'How many', 1, 9, 1, v => v], ['waveAt', 'Turn waves', -180, 180, 1, deg], ['lift', 'Lift one side', 0, 1, .01, pct], ['liftAt', 'Lift where', -180, 180, 1, deg]],
+  edge: [['edge', 'Edge', .6, 8, .1, mm], ['rings', 'Fine rings', 0, .4, .01, v => v ? v.toFixed(2) + ' mm' : 'none'], ['ringP', 'Ring spacing', 1.5, 7, .1, mm]],
+  foot: [['stem', 'Bowl stem', 0, 1, .01, v => v < .04 ? 'none' : pct(v)], ['stemW', 'Stem width', .25, .7, .01, pct], ['ring', 'Foot ring', 0, 6, .5, v => v ? mm(v) : 'none']],
+};
+const slRow = (id, l, a, b, s) => `<div class="row"><label for="${id}">${l}</label><input type="range" id="${id}" min="${a}" max="${b}" step="${s}"><output id="o-${id}"></output></div>`;
+for (const g in SL) {
+  $('#s-' + g).innerHTML = SL[g].map(([k, l, a, b, s]) => slRow('f-' + k, l, a, b, s)).join('');
+  for (const [k] of SL[g]) { const el = $('#f-' + k); el.addEventListener('pointerdown', push); el.addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) push(); }); el.addEventListener('input', () => { P.form[k] = +el.value; if (k === 'petals' && P.form.petals === 1) P.form.petals = 0; labels(); quick(); }); el.addEventListener('dblclick', () => { P.form[k] = PL.DEF[k]; syncAll(); refresh(); }); }
+}
+const mm0 = v => Math.round(v) + ' mm', SS = {
+  slab: [['L', 'Length', 80, 500, 1, mm0], ['B', 'Width', 50, 400, 1, mm0], ['T', 'Thickness', 5, 10, .5, mm], ['taper', 'Side taper', 3, 75, 1, deg], ['corner', 'Corners', .5, 120, .5, v => v < 1.5 ? 'crisp' : mm(v)], ['soft', 'Edge', .3, 4, .1, v => v < .6 ? 'crisp' : mm(v)]],
+};
+for (const g in SS) { $('#s-' + g).innerHTML = SS[g].map(([k, l, a, b, s]) => slRow('b-' + k, l, a, b, s)).join(''); for (const [k] of SS[g]) { const el = $('#b-' + k); el.addEventListener('pointerdown', push); el.addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) push(); }); el.addEventListener('input', () => { P.slab[k] = +el.value; labels(); quick(); }); el.addEventListener('dblclick', () => { P.slab[k] = PL.SLABDEF[k]; syncAll(); refresh(); }); } }
+const PSL = [['s-wild', 'wild', 'How wild', 0, 1, .01, pct], ['s-make', 'shrink', 'Shrinkage', 5, 22, .5, v => v + '%'], ['s-make', 'wallM', 'Plaster margin', 20, 60, 1, v => v + ' mm'], ['s-make', 'sprue', 'Pour hole', 5, 20, .5, v => '⌀ ' + v * 2 + ' mm']];
+for (const [h, k, l, a, b, s] of PSL) { $('#' + h).insertAdjacentHTML('beforeend', slRow('p-' + k, l, a, b, s)); }
+for (const [, k] of PSL) $('#p-' + k).addEventListener('input', e => { P[k] = +e.target.value; labels(); if (k !== 'wild') { info(); PCOST.update(); if (P.show === 'mold') quick(); } persist(); });
+function labels() {
+  for (const g in SL) for (const [k, , , , , f] of SL[g]) $('#o-f-' + k).textContent = f(P.form[k]);
+  for (const [, k, , , , , f] of PSL) $('#o-p-' + k).textContent = f(P[k]);
+  for (const g in SS) for (const [k, , , , , f] of SS[g]) $('#o-b-' + k).textContent = f(P.slab[k]);
+  const dep = { noseAt: 'nose', petal: 'petals', loose: 'petals', offAt: 'off', liftAt: 'lift', waves: 'wave', waveAt: 'wave', ringP: 'rings' }; for (const k in dep) $('#f-' + k).closest('.row').style.opacity = P.form[dep[k]] ? 1 : .4;
+}
+function seg(id, opts, get, set) { const h = $('#' + id); h.innerHTML = opts.map(([v, l]) => `<button data-v="${v}">${l}</button>`).join(''); const sync = () => h.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(get()))); h.onclick = e => { const b = e.target.closest('button'); if (b) { set(b.dataset.v); sync(); persist(); } }; h.sync = sync; sync(); }
+seg('kind', [['curvy', 'Curvy family'], ['slab', 'Slab']], () => P.kind, v => { if (v === P.kind) return; push(); P.kind = v; kindUI(); syncAll(); refresh(true); });
+function kindUI() { const s = isSlab(); $$('.curvy').forEach(e => { e.hidden = s; }); $$('.slabby').forEach(e => { e.hidden = !s; }); $('#show button[data-v=table]').hidden = s; if (s && P.show === 'table') P.show = 'piece'; ideas = s ? SLABS.map(b => [slabName(b), b]) : clone(FIRST); drawIdeas(); }
+seg('feel', [['any', 'Any'], ['liquid', 'Liquid'], ['pebble', 'Pebble'], ['petal', 'Petal'], ['body', 'Body']], () => P.feel, v => { P.feel = v; newIdeas(); });
+seg('show', [['piece', 'Piece'], ['table', 'Table'], ['stack', 'Stacked'], ['mold', 'Mold']], () => P.show, v => { P.show = v; refresh(true); });
+seg('glaze', [['matte', 'Matte'], ['gloss', 'Glazed'], ['celadon', 'Celadon face']], () => P.glaze, v => { P.glaze = v; paint(); });
+seg('cam', [['three', 'Table view'], ['top', 'Above'], ['side', 'Side'], ['under', 'Below']], () => P.cam, v => { P.cam = v; frame(); });
+seg('prod', [['cast', 'Solid cast'], ['jigger', 'Jigger']], () => P.prod, v => { P.prod = v; info(); if (P.show === 'mold') refresh(); });
+seg('which', [['one', 'This piece'], ['all', 'Whole service']], () => P.which, v => { P.which = v; });
+seg('res', [['std', 'Standard'], ['fine', 'Fine'], ['ultra', 'Ultra fine']], () => P.res, v => { P.res = v; });
+$$('.tabs button').forEach(b => b.onclick = () => { $$('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b)); for (const t of ['shape', 'service', 'make']) $('#p-' + t).hidden = t !== b.dataset.t; });
+
+// ---------- ideas ----------
+let ideaNo = 0;
+function drawIdeas() { $('#ideas').innerHTML = ideas.map(([n], i) => `<button data-i="${i}" aria-label="${esc(n || 'Idea ' + (i + 1))}"><canvas></canvas>${n ? `<span>${esc(n)}</span>` : ''}</button>`).join(''); mark(); const my = ++ideaNo; let i = 0; const step = () => { if (my !== ideaNo || !three) return; const c = $$('#ideas canvas')[i]; if (!c) { needs = true; return; } thumb(c, ideas[i][1]); i++; setTimeout(step, 0); }; step(); }
+function mark() { const s = JSON.stringify(cur()); $$('#ideas button').forEach((b, i) => b.setAttribute('aria-pressed', JSON.stringify(ideas[i][1]) === s)); }
+$('#ideas').onclick = e => { const b = e.target.closest('button'); if (!b) return; push(); setCur(ideas[+b.dataset.i][1]); syncAll(); refresh(); };
+function newIdeas() { ideas = isSlab() ? Array.from({ length: 9 }, () => { const b = PL.ideaSlab(); return [slabName(b), b]; }) : Array.from({ length: 9 }, () => ['', PL.idea(P.feel, P.wild)]); drawIdeas(); }
+$('#new').onclick = newIdeas;
+$('#close').onclick = () => { ideas = isSlab() ? [['Now', clone(P.slab)], ...Array.from({ length: 8 }, () => { const b = PL.nearSlab(P.slab); return [slabName(b), b]; })] : [['Now', clone(P.form)], ...Array.from({ length: 8 }, () => ['', PL.near(P.form, .35 + P.wild)])]; drawIdeas(); };
+$('#undo').onclick = () => restore(hist, fut); $('#redo').onclick = () => restore(fut, hist);
+addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !/^(text|number)$/.test(e.target.type || '')) { e.preventDefault(); e.shiftKey ? restore(fut, hist) : restore(hist, fut); } });
+
+// ---------- service ----------
+function drawPieces() {
+  $('#pieces').innerHTML = PL.ORDER.map(t => { const T = PL.TYPES[t], s = P.sizes[t] || {}; return `<div class="pc"><input type="checkbox" id="on-${t}" ${P.on[t] ? 'checked' : ''} aria-label="Include ${T.label}"><button class="nm" data-t="${t}" aria-pressed="${P.active === t}">${T.label}</button><input type="number" id="w-${t}" value="${s.W || T.W}" min="50" max="500" aria-label="${T.label} width"><input type="number" id="h-${t}" value="${s.H || T.H}" min="8" max="200" aria-label="${T.label} height"></div>`; }).join('');
+  for (const t of PL.ORDER) { $('#on-' + t).onchange = e => { push(); P.on[t] = e.target.checked; refresh(); }; for (const [q, k, a, b] of [['w', 'W', 50, 500], ['h', 'H', 8, 200]]) $(`#${q}-${t}`).onchange = e => { push(); const v = PL.clamp(+e.target.value || PL.TYPES[t][k], a, b); e.target.value = v; P.sizes[t] = { ...P.sizes[t], [k]: v }; P.active = t; drawPieces(); refresh(); }; }
+}
+$('#pieces').addEventListener('click', e => { const b = e.target.closest('.nm'); if (b) { P.active = b.dataset.t; if (P.show === 'table') { P.show = 'piece'; $('#show').sync(); } drawPieces(); refresh(true); } });
+$('#sizes').onclick = () => { push(); P.sizes = {}; drawPieces(); refresh(); };
+const LK = 'plate-please-3-lib', lib = () => { try { return JSON.parse(localStorage.getItem(LK) || '[]'); } catch (e) { return []; } };
+function drawLib() { const L = lib(); $('#lib').innerHTML = L.length ? L.map((d, i) => `<div class="lib"><button data-o="${i}">${esc(d.name)}</button><button data-d="${i}">Delete</button></div>`).join('') : '<p class="note" style="margin-top:0">Nothing saved yet. Saved designs stay in this browser.</p>'; }
+$('#lib').onclick = e => { const b = e.target.closest('button'); if (!b) return; const L = lib(); if (b.dataset.back) return; if (b.dataset.d) { const i = +b.dataset.d, [q] = L.splice(i, 1); localStorage.setItem(LK, JSON.stringify(L)); drawLib(); if (q) libGone(q, i); } else { push(); const d = L[+b.dataset.o]; const k0 = P.kind; P.name = d.name; P.kind = d.kind || 'curvy'; P.slab = PL.tidySlab(d.slab || P.slab); if (P.kind !== k0) kindUI(); P.form = PL.tidy({ ...PL.DEF, loose: 0, ...d.form }); P.sizes = d.sizes || {}; P.on = { ...START.on, ...d.on }; syncAll(); refresh(); } };
+// a removed design can be taken back for ten seconds, in the place it had
+function libGone(q, i) { const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button'); d.className = 'lib'; d.setAttribute('role', 'status'); s.style.flex = '1'; s.textContent = 'Deleted “' + q.name + '”'; b.textContent = 'Undo'; b.dataset.back = 1; b.onclick = () => { const L = lib(); L.splice(Math.min(i, L.length), 0, q); try { localStorage.setItem(LK, JSON.stringify(L)); } catch (e) { } drawLib(); }; d.append(s, b); $('#lib').insertBefore(d, $('#lib').children[i] || null); setTimeout(() => d.remove(), 10000); }
+$('#save').onclick = () => { const L = lib(); L.unshift({ name: P.name, kind: P.kind, slab: P.slab, form: P.form, sizes: P.sizes, on: P.on }); try { localStorage.setItem(LK, JSON.stringify(L.slice(0, 60))); } catch (e) { } drawLib(); };
+$('#name').oninput = e => { P.name = e.target.value; persist(); };
+function syncAll() { for (const g in SS) for (const [k] of SS[g]) $('#b-' + k).value = P.slab[k]; for (const g in SL) for (const [k] of SL[g]) $('#f-' + k).value = P.form[k]; for (const [, k] of PSL) $('#p-' + k).value = P[k]; $('#name').value = P.name; labels(); drawPieces(); mark(); ['kind', 'feel', 'show', 'glaze', 'cam', 'prod', 'which', 'res'].forEach(i => $('#' + i).sync()); }
+
+// ---------- build ----------
+const onList = () => PL.ORDER.filter(t => P.on[t]);
+let raf = 0, fineT = 0;
+function quick() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => refresh(false, true)); clearTimeout(fineT); fineT = setTimeout(() => refresh(), 220); }
+const kk = () => 100 / (100 - P.shrink);
+function refresh(re, fast) {
+  const Q = fast ? { na: 120, n: 60 } : { na: 256, n: P.form.rings ? 260 : 130 };
+  pc = make(P.active, Q); built = { [P.active]: pc };
+  if (P.show === 'table') { const q = fast ? { na: 72, n: 36 } : { na: 160, n: P.form.rings ? 160 : 80 }; for (const t of onList()) built[t] = PL.build(t, P.form, P.sizes, q); }
+  readout(); drawCut(); if (!fast) { info(); mark(); persist(); if (typeof PCOST !== 'undefined') PCOST.update(); }
+  if (three) { scenery(); if (re) frame(); }
+}
+function readout() { const s = pc.stats, k = kk(); if (P.show === 'table') { $('#dims').innerHTML = `<b>${onList().length} pieces</b><br>one place setting`; return; } $('#dims').innerHTML = `<b>${esc(pc.T.label)}</b><br>${s.W.toFixed(0)} × ${s.D.toFixed(0)} × ${s.H.toFixed(0)} mm fired<br>${s.capacityMl > 5 ? s.capacityMl.toFixed(0) + ' ml, ' : ''}${s.grams.toFixed(0)} g<br>${P.show === 'stack' ? `stack of 6: ${(s.H + 5 * s.pitch).toFixed(0)} mm high<br>` : ''}print ${(s.W * k).toFixed(0)} × ${(s.D * k).toFixed(0)} × ${(s.H * k).toFixed(0)} mm`; }
+function info() {
+  const s = pc.stats, w = [], sl = isSlab(), rd = !sl && PL.isRound(P.form), jig = P.prod === 'jigger';
+  $('#prodMsg').innerHTML = jig ? (sl ? '<div class="warn">A jigger only turns round pieces. Slabs are cast.</div>' : rd ? '<p class="note">Round form: plates turn on a hump mold, bowls in a cup mold. The download has the plaster part and the template line.</p>' : '<div class="warn">A jigger only turns round pieces, and this one is free. Cast it, or <button class="btn" id="mkround" style="margin-top:6px">Make it round</button></div>') : '<p class="note">Solid cast in a 2-part mold that opens at the widest line. No shape here can lock in the plaster.</p>';
+  const b = $('#mkround'); if (b) b.onclick = () => { push(); Object.assign(P.form, { long: 0, flow: 0, petals: 0, nose: 0, off: 0, wave: 0, lift: 0 }); syncAll(); refresh(); };
+  if (s.tip < 12) w.push('The weight sits near the edge of the foot, so it may tip. Lower the lift or widen the stem.');
+  if (sl && P.slab.L / P.slab.T > 38) w.push('Long and thin: dry it slowly between boards and fire it on a flat, sanded shelf, or it may warp.');
+  if (!sl && !pc.T.bowl && s.footD / s.W < .36) w.push('The lip reaches far past the foot. Support it in the firing.');
+  if (pc.eased) w.push('The outline was calmed slightly so the surface does not fold over itself.');
+  if (s.pitch > s.H * .75 && pc.T.bowl) w.push('A tall stem keeps these from nesting deeply. A shorter, wider stem stacks lower.');
+  $('#info').innerHTML = `<div class="kv"><span>Size, fired</span><span>${s.W.toFixed(0)} × ${s.D.toFixed(0)} × ${s.H.toFixed(0)} mm</span><span>Weight</span><span>${s.grams.toFixed(0)} g</span><span>Undercut</span><span>${s.lock < .005 ? 'none' : s.lock.toFixed(2) + '%'}</span><span>Each extra piece in a stack</span><span>+${s.pitch.toFixed(0)} mm</span><span>Rests on</span><span>${sl ? `${(P.slab.L - 2 * (pc.PR.rl - pc.PR.contact)).toFixed(0)} × ${(P.slab.B - 2 * (pc.PR.rl - pc.PR.contact)).toFixed(0)} mm` : `⌀ ${s.footD.toFixed(0)} mm`}</span><span>Tips past</span><span>${s.tip.toFixed(0)}°</span><span>Edge, fired</span><span>${s.edge.toFixed(1)} mm</span></div>` + w.map(t => `<div class="warn">${t}</div>`).join('');
+}
+function drawCut() {
+  $('#cut').style.visibility = P.show === 'table' || P.show === 'mold' ? 'hidden' : '';
+  const c = $('#cut'), W = c.clientWidth, H = c.clientHeight; if (!W) return; const d = Math.min(2, devicePixelRatio || 1); c.width = W * d; c.height = H * d; const g = c.getContext('2d'); g.scale(d, d); drawPieceTo(g, pc, 14, 10, W - 28, H - 20, true);
+}
+function drawPieceTo(g, p, x, y, w, h, fit, scale) {
+  const s = p.stats, sc = scale || Math.min(w / s.W, (h - 12) / (s.D * .0 + s.H + s.D)), cx = x + w / 2, o = PL.outline(p); g.lineWidth = 1.4; g.strokeStyle = '#23262a';
+  const top = y + s.D * sc / 2, line = pts => { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); };
+  line(o.map(q => [cx + q[0] * sc, top - q[1] * sc])); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.stroke();
+  g.globalAlpha = .28; for (const f of p.slab ? p.PR.lines.map(r => r / p.PR.rl) : [.35, .6, .82]) { const i = p.PR.chain.findIndex(q => q[0] >= f * p.PR.rl); line(Array.from({ length: p.na }, (_, j) => PL.vert(p, i, j)).map(q => [cx + q[0] * sc, top - q[1] * sc])); g.closePath(); g.stroke(); } g.globalAlpha = 1;
+  const b = y + s.D * sc + 12 + s.H * sc; line(PL.section(p, 0).map(q => [cx + q[0] * sc, b - q[2] * sc])); g.closePath(); g.fillStyle = '#3f7a70'; g.fill(); return b;
+}
+
+// ---------- 3D ----------
+let three = false, renderer, scene, cam, ctl, root, fill, keys = [], needs = true, M = {}, tR, tS;
+function init3() {
+  if (!window.THREE || !THREE.OrbitControls || !THREE.RoomEnvironment) return false; const cv = $('#view');
+  renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.outputEncoding = THREE.sRGBEncoding; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene = new THREE.Scene(); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new THREE.RoomEnvironment(), .04).texture;
+  cam = new THREE.PerspectiveCamera(26, 1, 10, 20000); ctl = new THREE.OrbitControls(cam, cv); ctl.enableDamping = true; ctl.addEventListener('change', () => needs = true);
+  keys = Array.from({ length: 6 }, () => { const l = new THREE.DirectionalLight(0xfffaf2, .115); l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.radius = 6; l.shadow.bias = -.0008; l.shadow.normalBias = 1.6; scene.add(l, l.target); return l; });
+  fill = new THREE.DirectionalLight(0xffffff, 0); cam.add(fill); fill.position.set(-.5, .6, 1); scene.add(cam); fill.target = root; root = new THREE.Group(); fill.target = root; root.rotation.x = -Math.PI / 2; scene.add(root);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.ShadowMaterial({ opacity: .3 })); fl.receiveShadow = true; fl.position.z = -.15; fl.name = 'floor'; root.add(fl);
+  M.p = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide, envMapIntensity: .42 });
+  M.a = new THREE.MeshStandardMaterial({ color: 0xb9b0a2, roughness: 1, envMapIntensity: .4, side: THREE.DoubleSide }); M.b = new THREE.MeshStandardMaterial({ color: 0xa3aaa8, roughness: 1, envMapIntensity: .4, side: THREE.DoubleSide });
+  finish(); new ResizeObserver(size).observe(cv); size();
+  tR = document.createElement('canvas'); const loop = () => { requestAnimationFrame(loop); ctl.update(); if (needs) { needs = false; renderer.render(scene, cam); } }; loop(); $('#msg').remove(); three = true; return true;
+}
+function size() { const cv = $('#view'), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); needs = true; drawCut0(); }
+const drawCut0 = () => { if (pc) drawCut(); };
+function finish() { const g = P.glaze !== 'matte'; M.p.roughness = g ? .3 : .82; M.p.clearcoat = g ? .8 : 0; M.p.clearcoatRoughness = .12; }
+function geo(p, plain) {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p.positions, 3)); g.setIndex(new THREE.BufferAttribute(p.indices, 1)); g.computeVertexNormals();
+  if (!plain) { const n = p.q.length, c = new Float32Array(n * 3), cel = P.glaze === 'celadon'; for (let i = 0; i < n; i++) { const t = cel && p.q[i] < 1.5 ? 1 - PL.clamp((p.q[i] - .86) / .025, 0, 1) : 0; c[i * 3] = .78 - .4 * t; c[i * 3 + 1] = .78 - .29 * t; c[i * 3 + 2] = .755 - .28 * t; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); } return g;
+}
+function paint() { finish(); if (three) { scenery(); drawIdeas(); } persist(); }
+const mesh = (g, m, x = 0, y = 0, z = 0, r = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.z = r; o.castShadow = o.receiveShadow = true; root.add(o); return o; };
+function clear() { for (const o of [...root.children]) if (o.name !== 'floor') { root.remove(o); o.geometry.dispose(); } }
+const topAt = (p, r) => { const C = p.PR.chain; let i = 0; while (i < p.kp && C[i][0] < r) i++; return C[i][1] - p.zOff; };
+let bounds = [300, 40];
+function scenery() {
+  clear();
+  if (P.show === 'piece') { mesh(geo(pc), M.p); bounds = [pc.stats.W, pc.stats.H]; }
+  if (P.show === 'stack') { const g = geo(pc); for (let i = 0; i < 6; i++) mesh(i ? g.clone() : g, M.p, 0, 0, i * pc.stats.pitch); bounds = [pc.stats.W, pc.stats.H + 5 * pc.stats.pitch]; }
+  if (P.show === 'mold') { const m = PL.mold(make(P.active, { na: 144, n: 70 }), kk(), { wall: P.wallM, sprue: P.prod === 'jigger' ? 0 : P.sprue, round: P.prod === 'jigger' }), k = kk(), up = pc.stats.H * k, gp = Math.max(60, up * .75); mesh(geo(m.back, 1), M.b, 0, 0, 26); const q = mesh(geo(pc), M.p, 0, 0, 26 + gp + up * .25); q.scale.setScalar(k); mesh(geo(m.face, 1), M.a, 0, 0, 26 + gp * 2 + up * .6); bounds = [Math.max(m.size[0], m.size[1]), 26 + gp * 2 + up * 1.8]; }
+  if (P.show === 'table') table(); needs = true; lightup();
+}
+function table() {
+  const B = built, on = t => P.on[t] && B[t], put = (t, x, y, z = 0) => mesh(geo(B[t]), M.p, x, y, z), W = t => B[t].stats.W;
+  let z = 0, base = 0; for (const t of ['large', 'small']) if (on(t)) { put(t, 0, 0, z); const nx = t === 'large' && on('small') ? B.small : on('dessert') ? B.dessert : null; z += topAt(B[t], nx ? nx.PR.contact : 0); base = Math.max(base, W(t)); }
+  if (on('dessert')) put('dessert', 0, 0, z); const g = 22; base = base || 200;
+  const col = (list, side) => { const L = list.filter(on); let total = L.reduce((a, t) => a + B[t].stats.D + g, -g), y = total / 2, wmax = Math.max(0, ...L.map(W)); for (const t of L) { y -= B[t].stats.D / 2; put(t, side * (base / 2 + g + wmax / 2), y); y -= B[t].stats.D / 2 + g; } return wmax; };
+  const wl = col(['soup', 'deep'], -1), wr = col(['wide', 'stem'], 1), back = ['platter', 'salad'].filter(on), fr = ['rice', 'sauce'].filter(on);
+  let y0 = 250; for (const t of ['soup', 'deep', 'wide', 'stem']) if (on(t)) y0 = 270; let w = back.reduce((a, t) => a + W(t) + g, -g), x = -w / 2; for (const t of back) { put(t, x + W(t) / 2, y0 + B[t].stats.D / 2); x += W(t) + g; }
+  w = fr.reduce((a, t) => a + W(t) + g, -g); x = -w / 2; for (const t of fr) { put(t, x + W(t) / 2, -base / 2 - g - B[t].stats.D / 2); x += W(t) + g; }
+  bounds = [Math.max(base + 2 * (Math.max(wl, wr) + g), 760), 150, 110];
+}
+function lightup() { const r = Math.max(bounds[0], bounds[1]) * (P.show === 'table' ? .85 : .75), t = new THREE.Vector3(0, bounds[1] / 2, -(bounds[2] || 0)); aim(t, r); }
+// six slightly spread lamps read as one soft window, high on the left
+function aim(t, r) { keys.forEach((l, i) => { const a = i / 6 * 6.283, q = i % 2 ? .58 : .28; l.target.position.copy(t); l.position.set(-r * (1.35 + q * Math.cos(a)), r * (2.1 + q * Math.sin(a * 2)), r * (-.7 + q * Math.sin(a))).add(t); const c = l.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = r * .2; c.far = r * 6; c.updateProjectionMatrix(); }); }
+function frame() { if (!three) return; const [w, h, back = 0] = bounds, D = { three: isSlab() && P.show !== 'mold' ? [.45, .34, 1] : [.25, .72, 1], top: [0, 1, .001], side: [0, .05, 1], under: [.25, -.8, .8] }[P.cam], v = new THREE.Vector3(...D).normalize(), t = Math.tan(cam.fov * Math.PI / 360), a = cam.aspect, fl = root.children.find(o => o.name === 'floor'); const tb = P.show === 'table'; const rad = Math.hypot(w, h) / 2, d = tb ? Math.max(w * .5 / (t * a) * 1.34, w * .42 / t * 1.06) : rad / Math.sin(cam.fov * Math.PI / 360) * (P.cam === 'top' ? 1.12 : 1) * Math.max(.98, 1.12 / a); ctl.target.set(0, tb ? 30 : h * .5, -back); cam.position.copy(v.multiplyScalar(d)).add(ctl.target); fl.visible = P.cam !== 'under'; fill.intensity = P.cam === 'under' ? .55 : P.cam === 'side' ? .25 : .1; ctl.update(); needs = true; }
+function thumb(c, form) {
+  const w = 220, h = 196, keep = root, r2 = new THREE.Group(); r2.rotation.x = -Math.PI / 2; const sl = isSlab(), a = sl ? PL.slab(form, { na: 96 }) : PL.build('large', form, null, { na: 110, n: 46 }), b = sl ? null : PL.build('rice', form, null, { na: 80, n: 40 });
+  const m1 = new THREE.Mesh(geo(a), M.p), m2 = b && new THREE.Mesh(geo(b), M.p); if (b) m2.position.set(22, 0, topAt(a, b.PR.contact)); for (const m of b ? [m1, m2] : [m1]) { m.castShadow = m.receiveShadow = true; r2.add(m); }
+  const fl = root.children.find(o => o.name === 'floor').clone(); r2.add(fl); fl.visible = true; scene.remove(root); scene.add(r2);
+  aim(new THREE.Vector3(), 200);
+  const tc = new THREE.PerspectiveCamera(24, w / h, 10, 5000); if (sl) { tc.position.set(250, 330, 760); tc.fov = 25; tc.updateProjectionMatrix(); } else tc.position.set(120, 560, 640); tc.lookAt(0, sl ? 0 : 22, 0); const sz = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(); renderer.setPixelRatio(1); renderer.setSize(w * 2, h * 2, false); renderer.render(scene, tc);
+  c.width = w * 2; c.height = h * 2; c.getContext('2d').drawImage(renderer.domElement, 0, 0); renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y, false);
+  scene.remove(r2); scene.add(keep); m1.geometry.dispose(); if (m2) m2.geometry.dispose(); lightup(); renderer.render(scene, cam);
+}
+
+// ---------- print weight & cost (shared module, see /mnt/project-files/costcalc) ----------
+// Cost of the 3D-printed positive pieces, at print size (scaled up for shrinkage).
+// Hollow print: each piece is counted as min(solid volume, surface area x shell), so thin pieces count solid.
+const PCOST = (() => {
+  const KEY = 'print-cost-v1', S = { price: 0.12, density: 1.15, shell: 2 };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k in S) if (typeof o[k] === 'number' && isFinite(o[k])) S[k] = o[k]; } catch (e) { }
+  const TX = {
+    en: { h: 'Print weight &amp; cost', hs: 'hollow print', price: 'Price', perG: ' / g', dens: 'Material density', shell: 'Hollow shell', solid: 'solid', print: 'Print', forAll: n => `for all ${n} pieces`, forOne: 'for the piece', hollow: s => `printed hollow with a ${s} mm shell`, solidP: 'printed solid', sep: [' ', ', ', '.'], note: 'Printed positives at print size (scaled up for shrinkage), including the pour spares. Thin pieces are counted solid where they are thinner than two shells. Price, density and shell are kept in this browser.' },
+    zh: { h: '打印重量与费用', hs: '空心打印', price: '单价', perG: ' / 克', dens: '材料密度', shell: '空心壁厚', solid: '实心', print: '打印', forAll: n => `共 ${n} 件`, forOne: '单件', hollow: s => `空心打印，壁厚 ${s} mm`, solidP: '实心打印', sep: ['，', '，', '。'], note: '按打印尺寸（已放大收缩量）计算打印原型，含浇口。比两层壁更薄的部位按实心计。单价、密度和壁厚保存在本浏览器中。' },
+  };
+  let src = () => [], lang = () => 'en', timer = 0;
+  const tx = k => (TX[lang()] || TX.en)[k];
+  function meas(m) {
+    let p, I;
+    if (m.attributes) { p = m.attributes.position.array; I = m.index ? m.index.array : null; } else { p = m.positions; I = m.indices || null; }
+    const n = I ? I.length : p.length / 3; let v = 0, A = 0;
+    for (let t = 0; t < n; t += 3) {
+      const a = (I ? I[t] : t) * 3, b = (I ? I[t + 1] : t + 1) * 3, c = (I ? I[t + 2] : t + 2) * 3;
+      v += (p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) - p[a + 1] * (p[b] * p[c + 2] - p[b + 2] * p[c]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c])) / 6;
+      const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], wx = p[c] - p[a], wy = p[c + 1] - p[a + 1], wz = p[c + 2] - p[a + 2];
+      A += Math.hypot(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx) / 2;
+    }
+    return [Math.abs(v), A];
+  }
+  const fmtW = g => g >= 1000 ? (g / 1000).toFixed(2) + ' kg' : Math.round(g) + ' g';
+  function sliders() {
+    const host = document.getElementById('sl-print'), h = document.getElementById('pc-h'); if (!host) return;
+    if (h) h.innerHTML = `${tx('h')} <small>${tx('hs')}</small>`;
+    const L = [['price', tx('price'), .01, 1, .01, v => '¥' + v.toFixed(2) + tx('perG')], ['density', tx('dens'), .9, 1.6, .01, v => v.toFixed(2) + ' g/cm³'], ['shell', tx('shell'), 0, 5, .5, v => v ? v + ' mm' : tx('solid')]];
+    host.innerHTML = L.map(([k, lab, mn, mx, st]) => `<div class="row"><label for="pc-${k}">${lab}</label><input type="range" id="pc-${k}" min="${mn}" max="${mx}" step="${st}"><output id="pco-${k}"></output></div>`).join('');
+    L.forEach(([k, , , , , f]) => {
+      const el = document.getElementById('pc-' + k), o = document.getElementById('pco-' + k);
+      el.value = S[k]; o.textContent = f(S[k]);
+      el.addEventListener('input', () => { S[k] = +el.value; o.textContent = f(S[k]); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } update(); });
+    });
+  }
+  // src() returns a list of sets: [{ title?, parts: [{ name, mesh, k? }] }]; the first set is the one shown under the size readout.
+  // mesh: THREE.BufferGeometry or { positions, indices }; k: linear factor from mesh units to print mm (default 1).
+  function run() {
+    let sets; try { sets = (src() || []).map(s => ({ ...s, parts: (s.parts || []).filter(p => p && p.mesh) })).filter(s => s.parts.length); } catch (e) { console.warn('cost', e); return; }
+    const d = document.getElementById('dims');
+    if (d && !document.getElementById('costLine')) d.insertAdjacentHTML('beforeend', '<br><span id="costLine"></span>');
+    if (!sets.length) { const el = document.getElementById('costLine'); if (el) el.textContent = ''; const m = document.getElementById('costMsg'); if (m) m.innerHTML = ''; return; }
+    const sh = S.shell, pr = S.price, den = S.density;
+    const R = sets.map(s => {
+      const g = s.parts.map(p => { const [v0, a0] = meas(p.mesh), k = p.k || 1, v = v0 * k ** 3, a = a0 * k * k; return [p.name, (sh > 0 ? Math.min(v, a * sh) : v) / 1000 * den]; });
+      const tot = g.reduce((t, x) => t + x[1], 0);
+      return { title: s.title, g, tot, line: `${tx('print')} ≈ ${fmtW(tot)} · ¥${Math.round(tot * pr)}` };
+    });
+    const el = document.getElementById('costLine'); if (el) el.textContent = R[0].line;
+    const m = document.getElementById('costMsg'); if (!m) return;
+    m.innerHTML = R.map(r => (r.title ? `<div class="grp" style="margin-top:8px;font-weight:600">${r.title}</div>` : '') +
+      `<div class="ok">${r.line}${tx('sep')[0]}${r.g.length > 1 ? tx('forAll')(r.g.length) : tx('forOne')}${tx('sep')[1]}${sh > 0 ? tx('hollow')(sh) : tx('solidP')}${tx('sep')[2]}</div>` +
+      (r.g.length > 1 ? '<div class="kv">' + r.g.map(([n, w]) => `<span>${n}</span><span>${Math.round(w)} g · ¥${Math.round(w * pr)}</span>`).join('') + '</div>' : '')).join('') +
+      `<p class="note">${tx('note')}</p>`;
+  }
+  function update() { clearTimeout(timer); timer = setTimeout(run, 30); }
+  function mount(source, opts = {}) {
+    src = source; if (opts.lang) lang = opts.lang;
+    sliders();
+    const d = document.getElementById('dims');
+    if (d && window.MutationObserver) new MutationObserver(() => { if (!document.getElementById('costLine')) update(); }).observe(d, { childList: true });
+    update();
+  }
+  return { mount, update, relabel: () => { sliders(); update(); }, settings: S };
+})();
+
+let dl = null; (async () => { try { dl = (window.claude && window.claude.use) ? await window.claude.use('downloads') : null; } catch (e) { dl = null; } if (!dl) dl = { save: async ({ filename, data }) => { const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); const a = document.createElement('a'); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } }; })();
+const slug = s => (s || 'plates').normalize('NFKD').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'plates';
+const RES = { std: { na: 256, n: 130 }, fine: { na: 420, n: 220 }, ultra: { na: 640, n: 340 } }, tick = () => new Promise(r => setTimeout(r, 15));
+function dxf(polys, open) { const L = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES']; for (const p of polys) { L.push('0', 'LWPOLYLINE', '8', 'PLATE', '90', String(p.length), '70', open ? '0' : '1'); for (const [x, y] of p) L.push('10', x.toFixed(3), '20', y.toFixed(3)); } L.push('0', 'ENDSEC', '0', 'EOF'); return L.join('\n'); }
+function svg(pts, open) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, y] of pts) { a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, -y); d = Math.max(d, -y); } const W = (c - a + 20).toFixed(1), H = (d - b + 20).toFixed(1); return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="${(a - 10).toFixed(1)} ${(b - 10).toFixed(1)} ${W} ${H}"><path d="M${pts.map(p => p[0].toFixed(2) + ' ' + (-p[1]).toFixed(2)).join('L')}${open ? '' : 'Z'}" fill="none" stroke="#000" stroke-width=".3"/></svg>`; }
+$('#export').onclick = async () => {
+  const btn = $('#export'), msg = $('#exMsg'), say = t => { msg.innerHTML = `<p class="note">${t}</p>`; }; btn.disabled = true;
+  try {
+    const jig = P.prod === 'jigger'; if (jig && (isSlab() || !PL.isRound(P.form))) throw Error('a jigger only turns round pieces. Choose Solid cast' + (isSlab() ? '.' : ', or make the form round.'));
+    const Q = { ...RES[P.res] }, k = kk(), base = slug(P.name), F = {}, txt = s => fflate.strToU8(s), one = isSlab() || P.which === 'one', lab = t => isSlab() ? 'Slab' : PL.TYPES[t].label, list = isSlab() ? ['slab'] : one ? [P.active] : onList(), sum = {}, made = []; if (!list.length) throw Error('no piece is ticked in Service.'); if (P.form.rings) Q.n = Math.max(Q.n, 300);
+    for (const t of list) {
+      say(`Building ${lab(t).toLowerCase()} (${made.length + 1} of ${list.length})…`); await tick(); const p = make(t, Q), s = p.stats, nm = `${base}-${slug(lab(t))}`; made.push(p);
+      if ($('#exForm').checked) F[nm + '-positive.stl'] = PL.stl(PL.scaled(p, k), nm);
+      if ($('#exMold').checked) { const m = PL.mold(p, k, { wall: P.wallM, sprue: jig ? 0 : P.sprue, round: jig }); if (jig) { if (p.T.bowl) F[nm + '-jigger-cup-mold.stl'] = PL.stl(m.back, nm); else F[nm + '-jigger-hump-mold.stl'] = PL.stl(m.face, nm); } else { F[nm + '-mold-face.stl'] = PL.stl(m.face, nm); F[nm + '-mold-back.stl'] = PL.stl(m.back, nm); } }
+      if ($('#exDraw').checked) { const o = PL.outline(p).map(v => [v[0], v[1]]), c = PL.section(p, 0).map(v => [v[0], v[2]]), z = a => a.map(v => [v[0] * k, v[1] * k]); for (const [n, a] of [['outline', o], ['section', c]]) { F[`${nm}-${n}-fired.svg`] = txt(svg(a)); F[`${nm}-${n}-print-size.dxf`] = txt(dxf([z(a)])); } if (jig) { const C = p.PR.chain, l = z((p.T.bowl ? C.slice(0, p.kp + 1) : C.slice(p.kp)).map(v => [v[0] * p.F.scale, v[1]])); F[nm + '-jigger-template.svg'] = txt(svg(l, 1)); F[nm + '-jigger-template.dxf'] = txt(dxf([l], 1)); } }
+      sum[t] = { name: p.T.label, fired_mm: [s.W, s.D, s.H].map(v => +v.toFixed(1)), weight_g: Math.round(s.grams), capacity_ml: Math.round(s.capacityMl), stack_step_mm: +s.pitch.toFixed(1), edge_mm: +s.edge.toFixed(1), undercut_percent: +s.lock.toFixed(3) };
+    }
+    F[base + '-settings.json'] = txt(JSON.stringify({ platePlease: 3, name: P.name, kind: P.kind, slab: P.slab, form: P.form, sizes: P.sizes, on: P.on, shrink: P.shrink, pieces: sum }, null, 2));
+    F['README.txt'] = txt(readme(sum, k, jig));
+    if ($('#exPics').checked) { say('Drawing pictures…'); await tick(); F[base + '-sheet.png'] = await png(sheet(made)); if (three) { const was = [P.show, P.cam], sz = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio(); for (const sh of one ? ['piece', 'stack'] : ['piece', 'table']) { P.show = sh; P.cam = 'three'; renderer.setPixelRatio(1); renderer.setSize(2000, 1500, false); cam.aspect = 4 / 3; cam.updateProjectionMatrix(); refresh(true); renderer.render(scene, cam); const c = document.createElement('canvas'); c.width = 2000; c.height = 1500; const g = c.getContext('2d'), gr = g.createRadialGradient(1000, 450, 0, 1000, 450, 1400); gr.addColorStop(0, '#c3c5c5'); gr.addColorStop(.6, '#a3a5a6'); gr.addColorStop(1, '#8b8d8f'); g.fillStyle = gr; g.fillRect(0, 0, 2000, 1500); g.drawImage(renderer.domElement, 0, 0); F[`${base}-${sh}.png`] = await png(c); } [P.show, P.cam] = was; renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y, false); size(); refresh(true); $('#show').sync(); $('#cam').sync(); } }
+    say('Packing…'); await tick(); const z = fflate.zipSync(F, { level: 6 }); if (!dl) throw Error('downloads are not available in this window.');
+    await dl.save({ filename: base + '.zip', data: new Blob([z], { type: 'application/zip' }) }); msg.innerHTML = `<div class="ok">Saved ${esc(base)}.zip, ${(z.length / 1e6).toFixed(1)} MB, ${Object.keys(F).length} files.</div>`;
+  } catch (e) { console.warn(e); msg.innerHTML = `<div class="warn">${e && e.code === 'declined' ? 'Download cancelled.' : 'Not downloaded: ' + esc((e && e.message) || e)}</div>`; } finally { btn.disabled = false; }
+};
+const png = c => new Promise(r => c.toBlob(async b => r(new Uint8Array(await b.arrayBuffer())), 'image/png'));
+function sheet(L) { // A3 at 150 dpi, drawings 1:4
+  const W = 2480, sc = 150 / 25.4 / 4, pos = []; let x = 90, y = 190, row = 0; for (const p of L) { const w = Math.max(p.stats.W * sc, 330), h = (p.stats.D + p.stats.H) * sc + 110; if (x + w > W - 90) { x = 90; y += row + 40; row = 0; } pos.push([p, x, y, w]); x += w + 60; row = Math.max(row, h); }
+  const c = document.createElement('canvas'); c.width = W; c.height = Math.max(1754, Math.ceil(y + row + 60)); const g = c.getContext('2d'); g.fillStyle = '#fbfbfa'; g.fillRect(0, 0, W, c.height); g.fillStyle = '#23262a'; g.font = '600 46px Figtree, sans-serif'; g.fillText(P.name, 90, 104); g.font = '24px Figtree, sans-serif'; g.fillStyle = '#62676c'; g.fillText(`Fired sizes, drawn 1:4 at 150 dpi. Print scale ×${kk().toFixed(3)}`, 90, 146);
+  for (const [p, a, b, w] of pos) { const e = drawPieceTo(g, p, a, b, w, 0, false, sc), s = p.stats; g.fillStyle = '#23262a'; g.font = '600 26px Figtree, sans-serif'; g.textAlign = 'center'; g.fillText(p.T.label, a + w / 2, e + 42); g.font = '22px Figtree, sans-serif'; g.fillStyle = '#62676c'; g.fillText(`${s.W.toFixed(0)} × ${s.D.toFixed(0)} × ${s.H.toFixed(0)} mm, ${s.grams.toFixed(0)} g`, a + w / 2, e + 72); g.textAlign = 'left'; } return c;
+}
+function readme(sum, k, jig) {
+  return [`Plate Please: ${P.name}`, `Jade porcelain, ${P.shrink}% shrinkage. Millimetres, Z up. STL and DXF files are enlarged ×${k.toFixed(4)} so pieces fire to the sizes below. SVG outline and section files are at fired size.`, '',
+    ...(jig ? ['JIGGER. Plates: hump mold shapes the face, the template cuts the back. Bowls: cup mold shapes the outside, the template cuts the inside. Template files are at wet (print) size, from the centre line to the edge.'] : ['SOLID CASTING, 2-part plaster mold. The parts open straight up and down at the widest line of the piece, with no undercuts.', '*-positive.stl: print, seat it face up to its widest line, and cast the two plaster parts from it. *-mold-face / *-mold-back: the same two parts already modelled, with round natches and the pour hole.', 'Cast with the face part at the bottom and pour through the hole in the back part. Trim the pour stub flush. For pieces with a stem or foot ring, drill two 3 mm air holes in the back part at the top of the foot, because air collects there when the mold is upside down.', 'Rolled lips: the edge is a little higher than the crest when the mold is upside down; air leaves through the seam. Do not seal the seam there.']), '',
+    'Pieces, fired:', ...Object.values(sum).map(s => `- ${s.name}: ${s.fired_mm.join(' × ')} mm, ${s.weight_g} g, ${s.capacity_ml} ml, +${s.stack_step_mm} mm for each extra piece in a stack`)].join('\n');
+}
+
+PCOST.mount(() => { if (!pc) return []; const k = kk(); if (P.show !== 'table') return [{ parts: [{ name: pc.T.label, mesh: pc, k }] }]; return [{ parts: onList().filter(t => built[t]).map(t => ({ name: PL.TYPES[t].label, mesh: built[t], k })) }]; });
+kindUI(); syncAll(); drawLib(); refresh();
+(function wait(n) { if (init3()) { refresh(true); drawIdeas(); return; } if (n > 200) { $('#msg').textContent = 'The 3D view could not load. Check the connection and reload.'; return; } setTimeout(() => wait(n + 1), 100); })(0);
+
+</script>
+</html>
